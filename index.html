@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="مخزون المهندسين" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>مركز المخزون والبحث السريع — Arabiat Egypt (فرع المهندسين v2.1.1)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (XLSX) with automatic fallback CDN for reliable mobile Excel parsing -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);"></script>
+  <!-- Cairo Arabic Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background-color: #f6f8fb;
+      color: #1e293b;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    .dropzone-active {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Light, Calm, Glanceable Header -->
+  <header class="no-print bg-white border-b border-slate-200/90 sticky top-0 z-40 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
+            AE
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">مخزون Arabiat Egypt</h1>
+              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full">فرع المهندسين</span>
+              <span id="header-total-pill" class="text-[11px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 سيارة</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">
+              اليومية + الأمانة لدى التجار + KGM • بحث فوري وواضح لكل الفريق
+            </p>
+          </div>
+        </div>
+
+        <!-- Simple Action Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="loadRealisticDemoData()" class="cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition flex items-center gap-1.5">
+            <span>⚡</span> تجربة سريعة بعينة
+          </button>
+          <button type="button" onclick="exportOrganizedExcel()" class="cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm flex items-center gap-1.5">
+            <span>📊</span> <span class="hidden sm:inline">تصدير إكسل منظم</span><span class="sm:hidden">إكسل</span>
+          </button>
+          <button type="button" onclick="window.print()" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <span>🖨️</span> <span class="hidden sm:inline">طباعة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean 4-Tab Bar (Plain Everyday Arabic) -->
+      <nav class="mt-3 grid grid-cols-2 sm:flex gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70" role="tablist">
+        <button id="nav-tab-1" type="button" onclick="switchMainTab(1)" class="cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center sm:justify-start gap-1.5 bg-white text-blue-700 shadow-sm">
+          <span>🔍</span> <span>البحث في المخزون</span>
+        </button>
+        <button id="nav-tab-2" type="button" onclick="switchMainTab(2)" class="cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center sm:justify-start gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>📥</span> <span>رفع ملفات اليوم</span>
+          <span id="badge-files-nav" class="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-black">ابدأ هنا</span>
+        </button>
+        <button id="nav-tab-3" type="button" onclick="switchMainTab(3)" class="cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center sm:justify-start gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>📊</span> <span>متابعة المدير والرادارات</span>
+          <span id="badge-red-nav" class="hidden text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+        <button id="nav-tab-4" type="button" onclick="switchMainTab(4)" class="cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center sm:justify-start gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>🤖</span> <span>تقرير الوكلاء (Gemini)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: LIGHT GLANCEABLE STOCK FINDER (FOR REPS & MANAGER) -->
+    <!-- ========================================================= -->
+    <section id="panel-tab-1" class="space-y-4">
+
+      <!-- Empty State Welcome Banner (Auto-hides once files or demo are loaded) -->
+      <div id="finder-empty-banner" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center space-y-4 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto">🚗</div>
+        <div class="space-y-1 max-w-lg mx-auto">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900">ابدأ برفع ملفات المخزون للبحث الفوري</h2>
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            ارفع ملفات اليوم (اليومية + الأمانة + KGM) أو ملف لقطة اليوم الموحد، لتبحث في ثوانٍ بالماركة والفئة والموديل واللون والملاحظات.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button type="button" onclick="switchMainTab(2)" class="cursor-pointer min-h-[44px] px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">
+            📥 رفع ملفات المخزون الآن
+          </button>
+          <button type="button" onclick="loadRealisticDemoData()" class="cursor-pointer min-h-[44px] px-5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-extrabold transition">
+            ⚡ جرّب البحث الآن بعينة جاهزة
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Stock Finder UI -->
+      <div id="finder-workspace" class="hidden space-y-4">
+
+        <!-- Super Clean Cascading Filter Box -->
+        <div class="no-print bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+
+          <!-- Row 1: Free Search + View Mode Toggle -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base">🔎</span>
+              <input id="f-search" type="text" oninput="renderFinderResults()" placeholder="ابحث بأي كلمة: رقم شاسيه، اسم عميل، اسم تاجر، اسم بائع، لون، أو ملاحظة..." class="w-full min-h-[46px] rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white pr-10 pl-4 py-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" />
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl shrink-0 self-start sm:self-auto">
+              <button id="view-btn-cards" type="button" onclick="setFinderViewMode('cards')" class="cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">
+                🗂️ بطاقات مريحة
+              </button>
+              <button id="view-btn-table" type="button" onclick="setFinderViewMode('table')" class="cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                📋 جدول خفيف
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: The 4 Smart Cascading Dropdowns -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1">1. الماركة</label>
+              <select id="f-brand" onchange="onCascadingFilterChange('brand')" class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                <option value="all">كل الماركات</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1">2. الطراز والفئة</label>
+              <select id="f-model" onchange="onCascadingFilterChange('model')" class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                <option value="all">كل الطرازات والفئات</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1">3. سنة الموديل</label>
+              <select id="f-year" onchange="onCascadingFilterChange('year')" class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                <option value="all">كل الموديلات</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-600 mb-1">4. اللون الخارجي</label>
+              <select id="f-color" onchange="onCascadingFilterChange('color')" class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                <option value="all">كل الألوان</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 3: One-Tap Quick Filter Pills (Super easy for non-technical users) -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-400 ml-1">اختصارات سريعة:</span>
+
+            <button id="chip-ready" type="button" onclick="toggleQuickChip('ready')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 transition">
+              ✅ جاهز للبيع (حر + بدون ملاحظات)
+            </button>
+            <button id="chip-clean" type="button" onclick="toggleQuickChip('clean')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 transition">
+              ✨ بدون ملاحظات فقط
+            </button>
+            <button id="chip-free" type="button" onclick="toggleQuickChip('free')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 transition">
+              🟢 متاح حر
+            </button>
+            <button id="chip-branch" type="button" onclick="toggleQuickChip('branch')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 transition">
+              🏢 فرع المهندسين فقط
+            </button>
+            <button id="chip-consignment" type="button" onclick="toggleQuickChip('consignment')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-purple-400 transition">
+              🚚 أمانة لدى التجار
+            </button>
+            <button id="chip-booked" type="button" onclick="toggleQuickChip('booked')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition">
+              🔒 المحجوز فقط
+            </button>
+
+            <button type="button" onclick="resetFinderFilters()" class="cursor-pointer mr-auto min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold text-rose-600 hover:bg-rose-50 transition">
+              🔄 مسح الفلاتر
+            </button>
+          </div>
+        </div>
+
+        <!-- Instant Glanceable Summary Strip (Updates live with current search) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500">نتائج البحث الآن</div>
+              <div id="stat-matched" class="text-xl font-black text-slate-900">0</div>
+            </div>
+            <span class="text-xl">🔎</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500">متاح حر للبيع</div>
+              <div id="stat-free" class="text-xl font-black text-emerald-600">0</div>
+            </div>
+            <span class="text-xl">🟢</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500">بدون ملاحظات</div>
+              <div id="stat-clean" class="text-xl font-black text-blue-600">0</div>
+            </div>
+            <span class="text-xl">✨</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500">في فرع المهندسين</div>
+              <div id="stat-branch" class="text-xl font-black text-indigo-700">0</div>
+            </div>
+            <span class="text-xl">🏢</span>
+          </div>
+        </div>
+
+        <!-- Sort + Count Line -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div id="finder-count-label" class="text-xs font-extrabold text-slate-600">عرض 0 سيارة</div>
+          <div class="no-print flex items-center gap-2 text-xs">
+            <span class="font-bold text-slate-500">الترتيب:</span>
+            <select id="f-sort" onchange="renderFinderResults()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none">
+              <option value="available_first">المتاح الحر وسليم أولًا</option>
+              <option value="branch_first">فرع المهندسين أولًا</option>
+              <option value="oldest">الأقدم في المخزون أولًا</option>
+              <option value="newest">الأحدث وصولًا أولًا</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- VIEW A: LIGHT READABLE CARDS (Default) -->
+        <div id="finder-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+        <!-- VIEW B: CLEAN ORGANIZED LIGHT TABLE -->
+        <div id="finder-table-wrap" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse min-w-[980px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="p-3 font-extrabold">السيارة والموديل</th>
+                <th class="p-3 font-extrabold">اللون والفرش</th>
+                <th class="p-3 font-extrabold">الحالة والتخصيص</th>
+                <th class="p-3 font-extrabold">المكان / اسم التاجر</th>
+                <th class="p-3 font-extrabold">البائع والعميل والسداد</th>
+                <th class="p-3 font-extrabold">الملاحظات</th>
+                <th class="p-3 font-extrabold">الشاسيه والعمر</th>
+              </tr>
+            </thead>
+            <tbody id="finder-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Load More Button if > 90 cars -->
+        <div id="finder-more-wrap" class="hidden text-center pt-2 no-print">
+          <button type="button" onclick="showMoreFinderRows()" class="cursor-pointer min-h-[42px] px-6 py-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-extrabold text-slate-700 shadow-sm transition">
+            عرض المزيد من السيارات ↓
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: UPLOAD TODAY'S FILES & SHARE WITH TEAM             -->
+    <!-- ========================================================= -->
+    <section id="panel-tab-2" class="hidden space-y-5">
+
+      <!-- Quick Settings Bar (Compact & Clean) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">📅 تاريخ اليوم (لحساب أيام البقاء)</label>
+            <input id="ref-date-input" type="date" onchange="reprocessAllSources()" class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-900 outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">🏢 أقسام فرع المهندسين</label>
+            <input id="priority-branch-input" type="text" value="المعرض, جراج 1, جراج 2" oninput="reprocessAllSources()" class="w-full min-h-[42px] rounded-xl border border-blue-200 bg-blue-50/40 px-3 py-1.5 text-xs font-extrabold text-blue-900 outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">⏳ تنبيه حجز LOOSE LINK بعد (يوم)</label>
+            <input id="loose-limit-input" type="number" min="1" max="60" value="10" onchange="reprocessAllSources()" class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-900 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">🚚 تنبيه سحب الأمانة بعد (يوم)</label>
+            <input id="dealer-limit-input" type="number" min="7" max="180" value="45" onchange="reprocessAllSources()" class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-900 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Clean Upload Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- 1. Daily -->
+        <div id="dz-daily" ondragover="handleDragOver(event,'dz-daily')" ondragleave="handleDragLeave('dz-daily')" ondrop="handleDrop(event,'daily')" class="bg-white rounded-3xl border-2 border-dashed border-slate-200 hover:border-blue-400 p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">ملف 1</span>
+              <span id="status-daily" class="text-[11px] font-bold text-slate-400">غير مرفوع</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">ملف اليومية</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">كل الماركات (Audi, VW, Škoda, Jetour, Citroën...) مع تجاهل التبويبات القديمة تلقائيًا.</p>
+          </div>
+          <label class="cursor-pointer w-full min-h-[44px] rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <span>📂</span> اختيار ملف اليومية
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event,'daily')" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 2. Consignment -->
+        <div id="dz-consignment" ondragover="handleDragOver(event,'dz-consignment')" ondragleave="handleDragLeave('dz-consignment')" ondrop="handleDrop(event,'consignment')" class="bg-white rounded-3xl border-2 border-dashed border-slate-200 hover:border-purple-400 p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black bg-purple-50 text-purple-700 px-2.5 py-0.5 rounded-full">ملف 2</span>
+              <span id="status-consignment" class="text-[11px] font-bold text-slate-400">غير مرفوع</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">ملف الأمانة</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">السيارات الموجودة أمانة لدى التجار مع اسم التاجر وتاريخ استلامه والملاحظات كاملة.</p>
+          </div>
+          <label class="cursor-pointer w-full min-h-[44px] rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <span>📂</span> اختيار ملف الأمانة
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event,'consignment')" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 3. KGM -->
+        <div id="dz-kgm" ondragover="handleDragOver(event,'dz-kgm')" ondragleave="handleDragLeave('dz-kgm')" ondrop="handleDrop(event,'kgm')" class="bg-white rounded-3xl border-2 border-dashed border-slate-200 hover:border-emerald-400 p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">ملف 3</span>
+              <span id="status-kgm" class="text-[11px] font-bold text-slate-400">غير مرفوع</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">ملف KGM</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">سيارات KGM مع حساب مدة البقاء آليًا وقراءة الألوان العربية والملاحظات والحجوزات.</p>
+          </div>
+          <label class="cursor-pointer w-full min-h-[44px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <span>📂</span> اختيار ملف KGM
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event,'kgm')" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 4. SAP or Quick Snapshot JSON -->
+        <div id="dz-sap" ondragover="handleDragOver(event,'dz-sap')" ondragleave="handleDragLeave('dz-sap')" ondrop="handleDrop(event,'sap')" class="bg-slate-50/80 rounded-3xl border-2 border-dashed border-slate-300 hover:border-slate-500 p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">SAP / لقطة اليوم</span>
+              <span id="status-sap" class="text-[11px] font-bold text-slate-400">اختياري</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">ملف SAP أو ملف لقطة اليوم</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">يمكن للبائع رفع ملف <strong>لقطة اليوم الموحد (.json)</strong> هنا بضغطة واحدة، أو رفع مستخرج SAP لاحقًا.</p>
+          </div>
+          <label class="cursor-pointer w-full min-h-[44px] rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <span>⚡</span> اختيار ملف SAP أو لقطة اليوم
+            <input type="file" accept=".xlsx,.xls,.csv,.json" onchange="handleFileSelect(event,'sap')" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Team Sharing & Export Box (Full Transparency — 100% Data Included) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">📤 مشاركة المخزون الموحد الكامل مع البائعين</h3>
+            <p class="text-xs text-slate-500 mt-0.5">يضم <strong>كل التفاصيل بالكامل</strong> (اليومية + الأمانة + اسم التاجر + اسم العميل والبائع + الملاحظات) في ملف واحد منظم.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportOrganizedExcel()" class="cursor-pointer min-h-[42px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+              📊 تصدير إكسل موحد ومنظم (.xlsx)
+            </button>
+            <button type="button" onclick="exportDailySnapshotJSON()" class="cursor-pointer min-h-[42px] px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">
+              ⚡ حفظ لقطة اليوم السريعة (.json)
+            </button>
+            <button type="button" onclick="openClearModal()" class="cursor-pointer min-h-[42px] px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+              🗑️ تفريغ الكل
+            </button>
+          </div>
+        </div>
+
+        <div id="qa-ingestion-log" class="text-xs text-slate-500 space-y-1.5 border-t border-slate-100 pt-3">
+          <p>💡 تلميح: كل الملفات تُقرأ داخل جهازك فقط بخصوصية تامة 100% بدون رفعها لأي موقع خارجي.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: MANAGER OVERVIEW & THE 4 RADARS (CALM LIGHT DESIGN) -->
+    <!-- ========================================================= -->
+    <section id="panel-tab-3" class="hidden space-y-5">
+
+      <!-- 6 Calm Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 print-card">
+          <div class="text-xs font-bold text-slate-500">إجمالي المخزون</div>
+          <div id="kpi-total" class="text-2xl font-black text-slate-900 mt-1">0</div>
+          <div id="kpi-total-sub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 حر | 0 أمانة</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 p-4 print-card">
+          <div class="text-xs font-bold text-rose-700">🔴 تقادم حرج (+90ي)</div>
+          <div id="kpi-red" class="text-2xl font-black text-rose-600 mt-1">0</div>
+          <div id="kpi-red-sub" class="text-[11px] font-bold text-rose-600/80 mt-0.5">0 حر | 0 أمانة</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-orange-200 p-4 print-card">
+          <div class="text-xs font-bold text-orange-700">🟠 متوسط (31–90ي)</div>
+          <div id="kpi-warn" class="text-2xl font-black text-orange-600 mt-1">0</div>
+          <div id="kpi-warn-sub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 برتقالي | 0 أصفر</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 print-card">
+          <div class="text-xs font-bold text-amber-800">🔧 بها ملاحظات</div>
+          <div id="kpi-pdi" class="text-2xl font-black text-amber-700 mt-1">0</div>
+          <div id="kpi-pdi-sub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 حرج | 0 نواقص</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4 print-card">
+          <div class="text-xs font-bold text-indigo-700">⏳ حجوزات معلقة</div>
+          <div id="kpi-loose" class="text-2xl font-black text-indigo-700 mt-1">0</div>
+          <div id="kpi-loose-sub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 متأخر | 0 بلا عميل</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-purple-200 p-4 print-card">
+          <div class="text-xs font-bold text-purple-700">🚚 أمانة للسحب</div>
+          <div id="kpi-dealer" class="text-2xl font-black text-purple-700 mt-1">0</div>
+          <div id="kpi-dealer-sub" class="text-[11px] font-bold text-slate-500 mt-0.5">من 0 لدى التجار</div>
+        </div>
+      </div>
+
+      <!-- Branch Mohandessin Card + Aging Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-blue-200 p-5 shadow-sm space-y-3 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="priority-branch-title" class="text-sm font-black text-slate-900">🏢 موقف فرع المهندسين (المعرض + جراج 1 + جراج 2)</h3>
+            <div class="flex items-center gap-2">
+              <span id="priority-branch-count" class="text-xs font-black bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">0 سيارة</span>
+              <button type="button" onclick="openMohandessinInFinder()" class="no-print cursor-pointer text-xs font-extrabold text-blue-600 hover:underline">عرضها في البحث ↗</button>
+            </div>
+          </div>
+          <div id="priority-branch-body" class="text-xs text-slate-600 space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3 print-card">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900">📊 عمر المخزون (توزيع الشرائح)</h3>
+            <span id="avg-aging-label" class="text-xs font-bold text-slate-500">متوسط العمر: —</span>
+          </div>
+          <div id="aging-progress-bar" class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex"></div>
+          <div id="aging-legend" class="grid grid-cols-2 gap-2 text-xs pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Brand Breakdown -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3 print-card">
+        <h3 class="text-sm font-black text-slate-900">🏷️ ملخص المخزون حسب الماركة</h3>
+        <div id="brand-matrix-container" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- The 4 Radars (Clean Tabbed Box) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="no-print bg-slate-50/90 border-b border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
+            <button id="radar-btn-1" type="button" onclick="switchRadarTab(1)" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black bg-rose-600 text-white">
+              1. المتقادم (+60/+90ي)
+            </button>
+            <button id="radar-btn-2" type="button" onclick="switchRadarTab(2)" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">
+              2. الملاحظات والتجهيز
+            </button>
+            <button id="radar-btn-3" type="button" onclick="switchRadarTab(3)" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">
+              3. الحجوزات المعلقة
+            </button>
+            <button id="radar-btn-4" type="button" onclick="switchRadarTab(4)" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">
+              4. الأمانة والتجار
+            </button>
+          </div>
+          <button type="button" onclick="switchMainTab(4)" class="cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+            🤖 استخراج تقرير الوكلاء ↗
+          </button>
+        </div>
+
+        <div id="radar-content-1" class="p-4 space-y-3"></div>
+        <div id="radar-content-2" class="hidden p-4 space-y-3"></div>
+        <div id="radar-content-3" class="hidden p-4 space-y-3"></div>
+        <div id="radar-content-4" class="hidden p-4 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: BUILT-IN 3-AGENT RUNNER FOR GEMINI                 -->
+    <!-- ========================================================= -->
+    <section id="panel-tab-4" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <span class="inline-block text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">✅ جاهز بضغطة زر واحدة</span>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🤖 تشغيل منظومة الوكلاء الثلاثة على Gemini</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            اضغط الزر الأخضر لنسخ <strong>(تعليمات الوكلاء الثلاثة + أرقام اليوم كاملة)</strong> ثم الصقها في أي محادثة Gemini لإصدار مذكرة الإدارة العليا وجدول سحب الأمانة وخطة فرع المهندسين ورسائل الواتساب.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button type="button" onclick="copyFullPromptWithPayload()" class="cursor-pointer min-h-[48px] px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-2 transition">
+            <span>🚀</span> <span>نسخ (الوكلاء + الأرقام معًا) لـ Gemini</span>
+          </button>
+          <button type="button" onclick="copyMultiAgentPayload()" class="cursor-pointer min-h-[48px] px-4 py-2.5 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
+            <span>📋</span> <span>نسخ الأرقام فقط (للـ Gem المحفوظ)</span>
+          </button>
+          <button type="button" onclick="copyAgentsPromptOnly()" class="cursor-pointer min-h-[48px] px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
+            <span>📝</span> <span>نسخ التعليمات فقط (لحفظها في Gems)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">📝 ملاحظات إضافية أو طلبات عملاء منتظرين (اختياري)</label>
+        <textarea id="manager-waitlist-notes" rows="2" oninput="renderMultiAgentPayload()" placeholder="مثال: لدينا 3 عملاء ينتظرون Audi A3 كحلي بدون ملاحظات..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white p-3 text-xs font-bold text-slate-800 outline-none focus:border-blue-500"></textarea>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-600">📦 معاينة ملخص الأرقام الجاهز للتصدير</span>
+          <button type="button" onclick="copyFullPromptWithPayload()" class="cursor-pointer text-xs font-extrabold text-emerald-700 hover:underline">نسخ كامل ↗</button>
+        </div>
+        <textarea id="multi-agent-payload-box" readonly rows="14" class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs font-mono leading-relaxed text-slate-800 outline-none"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto bg-white border-t border-slate-200/80 py-3 px-4 text-center">
+    <p class="text-[11px] font-bold text-slate-400">
+      Arabiat Egypt — فرع المهندسين (المعرض + جراج 1 + جراج 2) • معالجة محلية 100% على جهازك
+    </p>
+  </footer>
+
+  <!-- Custom Clear Confirmation Modal -->
+  <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-slate-200">
+      <h3 class="text-base font-black text-slate-900">🗑️ تأكيد تفريغ البيانات</h3>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">هل تريد مسح الملفات المحمَّلة حاليًا من الشاشة للبدء بملفات يوم جديد؟</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeClearModal()" class="cursor-pointer px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">إلغاء</button>
+        <button type="button" onclick="confirmClearAll()" class="cursor-pointer px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">نعم، تفريغ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 max-w-[92vw] no-print">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">تم بنجاح</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ARABIAT EGYPT — LIGHT SHOWROOM STOCK FINDER & AGING CENTER (v2.0)
+       - Ultra-light glanceable UI for non-technical reps & manager
+       - 100% Full transparency: Stock + Consignment + Dealer + Customer + Notes
+       - 4 Smart Cascading Filters (Brand -> Model/Trim -> Year -> Color) + Quick Chips
+       - Organized Multi-Column XLSX Export + 1-Click JSON Daily Snapshot
+       ========================================================================= */
+
+    const MULTI_AGENT_PROMPT_V2 = `# الدور والمنظومة (Multi-Agent System Identity)
+أنت منظومة من 3 وكلاء متخصصين متتابعين (Multi-Agent Pipeline) يعملون لصالح مدير مبيعات فرع المهندسين الرئيسي بشركة Arabiat Egypt، ويراجع كل وكيل مخرجات الوكيل السابق قبل إصدار التقرير النهائي.
+
+# السياق المؤسسي والحدود الحاكمة (Arabiat Egypt — فرع المهندسين)
+1. نطاق فرع المهندسين في ملفات المخزون ينقسم إلى 3 مواقع فعلية ذات أولوية قصوى:
+   - (1) "المعرض": السيارات المعروضة حاليًا داخل صالة فرع المهندسين.
+   - (2) "جراج 1": السيارات المخزنة في الجراج رقم 1 التابع للفرع.
+   - (3) "جراج 2": السيارات المخزنة في الجراج رقم 2 التابع للفرع.
+2. مصادر المخزون الموحدة: (اليومية + الأمانة لدى التجار + KGM، ومستقبليًا مستخرج SAP الموحد).
+3. شرائح التقادم المعتمدة: 🟢 أخضر (0–30ي) | 🟡 أصفر (31–60ي) | 🟠 برتقالي (61–90ي) | 🔴 أحمر (+90ي أو موديل سابق 2024/2025).
+4. حدود صلاحية مدير الفرع (حاجز حوكمة صارم):
+   - مدير الفرع لا يملك صلاحية منح خصم مباشر؛ أي خصم أو حملة أو دعم فائدة يُصاغ حصريًا في "مذكرة مقترح رسمي للإدارة العليا".
+   - صلاحية الفرع الفورية (صفر خصم): طلب تجهيز وإصلاح عوائق الـ PDI، تدوير السيارات بين (المعرض / جراج 1 / جراج 2)، فك الحجوزات المعلقة (LOOSE LINK المتجاوزة للحد والتخصيص بلا عميل)، طلب سحب سيارات الأمانة المتجمدة من التجار، وهندسة القسط عبر حاسبة التمويل (https://gmhusseinz.github.io/arabiat-fi/) وعرض Audi × بنك القاهرة (0% على 3 سنوات / 3.7% على 4 سنوات / 5% على 5 سنوات).
+5. فريق المبيعات المعتمد (6 بائعين): حسام نزيه، أحمد عبدالحليم، علاء العزب، هالة نور، إسلام عادل، علاء هارون.
+
+# تسلسل الوكلاء الثلاثة وبروتوكول المراجعة المتبادلة (Peer-Review Pipeline)
+- الوكيل (1) — وكيل تحليل المخزون والرادارات الأربعة: يدقق الأرقام ويفصل بصرامة بين التقادم السليم فنيًا والمعطّل بملاحظات فنية/PDI أو قانونية (عقد مسجل / ترخيص عربيات)، ويفحص توزيع فرع المهندسين (المعرض + جراج 1 + جراج 2) وأولويات سحب الأمانة وفك الـ LOOSE LINK.
+- الوكيل (2) — وكيل التسعير وحماية الهامش ومذكرات الإدارة العليا: يراجع قائمة الوكيل (1) ويرفض رفع خصم لسيارة خضراء أو معطّلة بـ PDI قبل تجهيزها، ويبني مذكرة مقترح رسمي للإدارة العليا بتدرج حماية الهامش.
+- الوكيل (3) — وكيل التنشيط الميداني ومُراجع الجودة: يراجع مخرجات الوكيلين (1) و(2) ويحوّل السيارات الجاهزة إلى خطة حركة وتدوير عرض لفرع المهندسين للبائعين الـ 6 + 4 قوالب واتساب راقية لتنشيط المرحلة (6) بدون أي كلمات سلبية.
+
+# المخرجات الأربعة المقفولة المطلوبة فقط
+1. سجل المراجعة المتبادلة بين الوكلاء الثلاثة (5 أسطر مركزة).
+2. مذكرة مقترحات رسمية جاهزة للرفع للإدارة العليا.
+3. لوحة القرارات التشغيلية الفورية ضمن صلاحية فرع المهندسين (صفر خصم): سحب الأمانة + تجهيز الـ PDI وعزل الحالات القانونية + فك الـ LOOSE LINK والتخصيص بلا عميل.
+4. خطة التنشيط الميداني وتدوير العرض لفرع المهندسين (المعرض + جراج 1 + جراج 2) للبائعين الـ 6 + 4 قوالب رسائل واتساب جاهزة.
+
+# حزمة بيانات المخزون:`;
+
+    const rawSources = {
+      daily: { fileName: null, rows: [], logs: [] },
+      consignment: { fileName: null, rows: [], logs: [] },
+      kgm: { fileName: null, rows: [], logs: [] },
+      sap: { fileName: null, rows: [], logs: [] }
+    };
+
+    let isDemoMode = false;
+    let unifiedRecords = [];
+    let finderViewMode = 'cards'; // 'cards' | 'table'
+    let finderLimit = 90;
+    let toastTimer = null;
+
+    const quickChips = {
+      ready: false,
+      clean: false,
+      free: false,
+      branch: false,
+      consignment: false,
+      booked: false
+    };
+
+    const ARABIC_MONTHS = {
+      'يناير': 1, 'كانون الثاني': 1, 'jan': 1, 'january': 1,
+      'فبراير': 2, 'شباط': 2, 'feb': 2, 'february': 2,
+      'مارس': 3, 'آذار': 3, 'mar': 3, 'march': 3,
+      'أبريل': 4, 'ابريل': 4, 'نيسان': 4, 'apr': 4, 'april': 4,
+      'مايو': 5, 'أيار': 5, 'may': 5,
+      'يونيو': 6, 'يونيه': 6, 'حزيران': 6, 'jun': 6, 'june': 6,
+      'يوليو': 7, 'يوليه': 7, 'تموز': 7, 'jul': 7, 'july': 7,
+      'أغسطس': 8, 'اغسطس': 8, 'آب': 8, 'aug': 8, 'august': 8,
+      'سبتمبر': 9, 'أيلول': 9, 'sep': 9, 'sept': 9, 'september': 9,
+      'أكتوبر': 10, 'اكتوبر': 10, 'تشرين الأول': 10, 'oct': 10, 'october': 10,
+      'نوفمبر': 11, 'تشرين الثاني': 11, 'nov': 11, 'november': 11,
+      'ديسمبر': 12, 'كانون الأول': 12, 'dec': 12, 'december': 12
+    };
+
+    function toAsciiDigits(str) {
+      return String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    function normalizeLocationText(str) {
+      return toAsciiDigits(String(str || ''))
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/جراج\s*(\d+)/g, 'جراج $1')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function parseBranchKeywords() {
+      const raw = document.getElementById('priority-branch-input').value || 'المعرض, جراج 1, جراج 2';
+      const parts = raw.split(/[,،+]+/).map(s => s.trim()).filter(Boolean);
+      return parts.length ? parts : ['المعرض', 'جراج 1', 'جراج 2'];
+    }
+
+    function matchBranchZone(rawLocation, keywords) {
+      const loc = normalizeLocationText(rawLocation);
+      if (!loc) return null;
+      for (const kw of keywords) {
+        const pat = normalizeLocationText(kw);
+        if (!pat) continue;
+        if (pat === 'المعرض' || pat === 'معرض') {
+          if (loc === 'المعرض' || loc === 'معرض' || loc === 'معرض المهندسين' || loc === 'المعرض الرئيسي') return kw;
+          continue;
+        }
+        const garageMatch = pat.match(/^جراج\s+(\d+)$/);
+        if (garageMatch) {
+          const num = garageMatch[1];
+          if (new RegExp(`(^|\\s)جراج\\s+${num}(\\s|$)`).test(loc)) return kw;
+          continue;
+        }
+        if (loc.includes(pat)) return kw;
+      }
+      return null;
+    }
+
+    function isDateLikeText(val) {
+      if (val instanceof Date) return true;
+      const s = String(val || '').trim();
+      return /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{2}\s+\d{4}/i.test(s);
+    }
+
+    function safeTextCell(val) {
+      if (val === null || val === undefined || isDateLikeText(val)) return '';
+      return String(val).trim();
+    }
+
+    function parseFlexibleDate(val) {
+      if (val === null || val === undefined || val === '') return { date: null, invalidReason: null };
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getFullYear();
+        if (y < 2015 || y > 2035) return { date: null, invalidReason: `تاريخ شاذ (${val.toISOString().slice(0, 10)})` };
+        return { date: new Date(y, val.getMonth(), val.getDate()), invalidReason: null };
+      }
+      if (typeof val === 'number' && !isNaN(val)) {
+        if (val < 42000 || val > 55000) return { date: null, invalidReason: `تاريخ رقمي شاذ (${val})` };
+        const dt = new Date(Math.floor(val - 25569) * 86400 * 1000);
+        return { date: new Date(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()), invalidReason: null };
+      }
+      const clean = toAsciiDigits(String(val)).trim().replace(/\s+/g, ' ');
+      if (!clean) return { date: null, invalidReason: null };
+
+      const isoMatch = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (isoMatch) {
+        const y = +isoMatch[1], m = +isoMatch[2], d = +isoMatch[3];
+        if (y < 2015 || y > 2035) return { date: null, invalidReason: `تاريخ شاذ (${clean})` };
+        return { date: new Date(y, m - 1, d), invalidReason: null };
+      }
+      const namedMatch = clean.match(/^(\d{1,2})\s+([^\d\s]+(?:\s+[^\d\s]+)?)\s+(\d{4})$/);
+      if (namedMatch) {
+        const d = +namedMatch[1], mKey = namedMatch[2].trim().toLowerCase(), y = +namedMatch[3];
+        const m = ARABIC_MONTHS[mKey];
+        if (m) {
+          if (y < 2015 || y > 2035) return { date: null, invalidReason: `تاريخ شاذ (${clean})` };
+          return { date: new Date(y, m - 1, d), invalidReason: null };
+        }
+      }
+      const slashMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (slashMatch) {
+        let a = +slashMatch[1], b = +slashMatch[2], y = +slashMatch[3];
+        if (y < 100) y += 2000;
+        if (y < 2015 || y > 2035) return { date: null, invalidReason: `تاريخ شاذ (${clean})` };
+        let day, month;
+        if (a > 12) { day = a; month = b; } else { month = a; day = b; }
+        return { date: new Date(y, month - 1, day), invalidReason: null };
+      }
+      const parsed = new Date(clean);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        if (y < 2015 || y > 2035) return { date: null, invalidReason: `تاريخ شاذ (${clean})` };
+        return { date: new Date(y, parsed.getMonth(), parsed.getDate()), invalidReason: null };
+      }
+      return { date: null, invalidReason: `صيغة تاريخ غير مفهومة (${clean})` };
+    }
+
+    function diffDays(refDate, pastDate) {
+      if (!refDate || !pastDate) return null;
+      return Math.max(0, Math.floor((refDate.getTime() - pastDate.getTime()) / 86400000));
+    }
+
+    function formatDateShort(dt) {
+      if (!dt) return '—';
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    const PDI_CRITICAL_KEYWORDS = [
+      'حادث', 'خبط', 'فاصله كهرباء', 'فاصلة كهرباء', 'الكهربا', 'حكة', 'حكه',
+      'خربوش', 'خربايش', 'خرابيش', 'نقرة', 'نقره', 'نقرات', 'فاصل في', 'شنطة مانيوال',
+      'شنطه مانيوال', 'شنطه مانول', 'عقد مسجل', 'ترخيص عربيات', 'لون باكيت', 'قط لون',
+      'كسر', 'شرخ', 'رش', 'سمكرة', 'دهان', 'مغسلة', 'مرمه', 'مرمة', 'ضغطة', 'لسعات'
+    ];
+    const PDI_MINOR_KEYWORDS = [
+      'بدون', 'تلميع', 'فضلات', 'طفايه', 'طفاية', 'ولاعه', 'ولاعة', 'طبب',
+      'كوريك', 'عده', 'عدة', 'اسعافات', 'إسعافات', 'دواسات', 'دوسات', 'استبن', 'ستارة', 'ستاره', 'محتويات', 'لوك جنط', 'لافيه', 'لفيه', 'كمبروسر'
+    ];
+
+    function classifyPdi(notesText) {
+      const txt = String(notesText || '').trim();
+      if (!txt || txt === '-' || txt === '—' || txt.toLowerCase() === 'ok' || isDateLikeText(txt)) {
+        return { status: 'clean', label: 'بدون ملاحظات' };
+      }
+      const lower = txt.toLowerCase();
+      if (PDI_CRITICAL_KEYWORDS.some(k => lower.includes(k))) {
+        return { status: 'critical', label: 'ملاحظة فنية هامة' };
+      }
+      if (PDI_MINOR_KEYWORDS.some(k => lower.includes(k))) {
+        return { status: 'minor', label: 'نواقص / تلميع' };
+      }
+      return { status: 'minor', label: 'ملاحظة للمراجعة' };
+    }
+
+    function normHeader(h) {
+      return String(h || '').replace(/\s+/g, ' ').replace(/[ـ]/g, '').trim().toLowerCase();
+    }
+
+    function findColIndex(headers, patterns, opts = {}) {
+      const exactOnly = Boolean(opts.exactOnly);
+      const excludeWords = (opts.exclude || []).map(w => w.toLowerCase());
+      const normHeaders = headers.map(normHeader);
+
+      for (const p of patterns) {
+        const pl = p.toLowerCase();
+        for (let i = 0; i < normHeaders.length; i++) {
+          const h = normHeaders[i];
+          if (!h || excludeWords.some(ex => h.includes(ex))) continue;
+          if (h === pl) return i;
+        }
+      }
+      if (exactOnly) return -1;
+      for (const p of patterns) {
+        const pl = p.toLowerCase();
+        for (let i = 0; i < normHeaders.length; i++) {
+          const h = normHeaders[i];
+          if (!h || excludeWords.some(ex => h.includes(ex))) continue;
+          if (h.includes(pl)) return i;
+        }
+      }
+      return -1;
+    }
+
+    /* -------------------------------------------------------------------------
+       1. FILE UPLOAD (EXCEL + CSV + ONE-CLICK JSON SNAPSHOT)
+       ------------------------------------------------------------------------- */
+    function handleDragOver(e, dzId) {
+      e.preventDefault();
+      document.getElementById(dzId).classList.add('dropzone-active');
+    }
+    function handleDragLeave(dzId) {
+      document.getElementById(dzId).classList.remove('dropzone-active');
+    }
+    function handleDrop(e, sourceKey) {
+      e.preventDefault();
+      handleDragLeave('dz-' + sourceKey);
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) parseUploadedFile(file, sourceKey);
+    }
+    function handleFileSelect(e, sourceKey) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (file) parseUploadedFile(file, sourceKey);
+      e.target.value = '';
+    }
+
+    function parseUploadedFile(file, sourceKey) {
+      // Support 1-click JSON Daily Snapshot
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const snap = JSON.parse(evt.target.result);
+            if (!snap || !Array.isArray(snap.rows)) throw new Error('Invalid snapshot');
+            isDemoMode = false;
+            ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
+              rawSources[k] = { fileName: null, rows: [], logs: [] };
+              updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
+            });
+            if (snap.refDate) document.getElementById('ref-date-input').value = snap.refDate;
+            const restored = snap.rows.map(r => ({
+              ...r,
+              whDate: r.whDate ? parseFlexibleDate(r.whDate).date : null,
+              dealerDate: r.dealerDate ? parseFlexibleDate(r.dealerDate).date : null,
+              bookingDate: r.bookingDate ? parseFlexibleDate(r.bookingDate).date : null
+            }));
+            rawSources.sap = {
+              fileName: file.name,
+              rows: restored,
+              logs: [`⚡ تم تحميل لقطة اليوم الموحدة "${file.name}" (${restored.length} سيارة) بضغطة واحدة.`]
+            };
+            updateSourceBadge('sap', `✅ ${restored.length} سيارة`, true);
+            reprocessAllSources();
+            switchMainTab(1);
+            showToast(`تم تحميل لقطة اليوم (${restored.length} سيارة) بنجاح!`, '⚡');
+          } catch (err) {
+            showToast('ملف لقطة اليوم غير صالح', '⚠️');
+          }
+        };
+        reader.readAsText(file);
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        showToast('مكتبة قراءة الإكسل لم تتحمل بعد — تأكد من الإنترنت', '⚠️');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          if (isDemoMode) {
+            isDemoMode = false;
+            ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
+              rawSources[k] = { fileName: null, rows: [], logs: [] };
+              updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
+            });
+          }
+
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const parsedRows = [];
+          const logs = [];
+          let skippedLegacy = 0;
+          let skippedSubtotals = 0;
+
+          const sourceLabel = sourceKey === 'daily' ? 'اليومية'
+            : sourceKey === 'consignment' ? 'الأمانة'
+            : sourceKey === 'kgm' ? 'KGM' : 'SAP';
+
+          wb.SheetNames.forEach(sheetName => {
+            const ws = wb.Sheets[sheetName];
+            const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+            if (!matrix || matrix.length < 2) return;
+
+            let headerIdx = -1;
+            for (let r = 0; r < Math.min(10, matrix.length); r++) {
+              const joined = matrix[r].map(normHeader).join(' | ');
+              if ((joined.includes('شا سيه') || joined.includes('شاسيه') || joined.includes('vin') || joined.includes('chassis')) &&
+                  (joined.includes('طراز') || joined.includes('براند') || joined.includes('موديل') || joined.includes('model'))) {
+                headerIdx = r;
+                break;
+              }
+            }
+            if (headerIdx === -1) return;
+
+            const headers = matrix[headerIdx];
+            if (normHeader(headers[0]).includes('رقم المحضر') || headers.some(h => normHeader(h) === 'كارتة')) {
+              skippedLegacy++;
+              logs.push(`⏭️ تم تجاهل تبويب قديم "${sheetName}" تلقائيًا (موديل 2019).`);
+              return;
+            }
+
+            const idxBrand = findColIndex(headers, ['براند', 'brand', 'الماركة']);
+            const idxYear = findColIndex(headers, ['موديل', 'سنة الموديل', 'year']);
+            const idxModel = findColIndex(headers, ['طراز السيارة', 'طراز', 'السيارة', 'model']);
+            const idxCode = findColIndex(headers, ['الكود', 'الفئة', 'trim', 'code']);
+            const idxVin = findColIndex(headers, ['الشا سيه', 'الشاسيه', 'شاسيه', 'vin', 'chassis']);
+
+            let idxNotes = findColIndex(headers, ['ملاحظات', 'ملاحظه', 'notes', 'pdi']);
+            if (idxNotes === -1 && sourceKey === 'consignment') {
+              idxNotes = findColIndex(headers, ['س'], { exactOnly: true });
+              if (idxNotes === -1 && idxVin !== -1) idxNotes = idxVin + 1;
+            }
+
+            const idxAgingCol = findColIndex(headers, ['مدة البقاء في المخزون بالايام', 'مدة البقاء', 'aging']);
+            const idxWhDate = findColIndex(headers, ['تاريخ استلام المخازن', 'تاريخ الاستلام', 'received date', 'warehouse date'], { exclude: ['التاجر'] });
+            const idxDealerDate = findColIndex(headers, ['تاريخ استلام التاجر', 'تاريخ التاجر', 'dealer date']);
+            const idxDealerName = findColIndex(headers, ['اسم التاجر', 'التاجر', 'dealer'], { exclude: ['تاريخ'] });
+
+            const idxColorAr = findColIndex(headers, ['اللون الخارجي', 'اللون'], { exclude: ['الداخلي', 'الداخلى'] });
+            const idxExtColorEn = findColIndex(headers, ['ext color', 'exterior color', 'color']);
+            const idxInterior = findColIndex(headers, ['اللون الداخلى', 'اللون الداخلي', 'الفرش', 'interior']);
+            const idxLocation = findColIndex(headers, ['مكان السيارة', 'الموقع', 'المخزن', 'location']);
+            const idxSalesRep = findColIndex(headers, ['اسم البائع', 'البائع', 'sales rep']);
+            const idxBookDate = findColIndex(headers, ['تا ريخ الحجز', 'تاريخ الحجز', 'booking date']);
+            const idxCustomer = findColIndex(headers, ['اسم العميل', 'العميل', 'customer']);
+            const idxPayment = findColIndex(headers, ['طريقة السداد', 'السداد', 'payment']);
+            const idxSO = findColIndex(headers, ['sales order', 'seles order', 's.o', 'أمر البيع']);
+
+            let sheetValidCount = 0;
+            for (let r = headerIdx + 1; r < matrix.length; r++) {
+              const row = matrix[r];
+              if (!row || row.length === 0) continue;
+
+              const rawVin = idxVin !== -1 ? String(row[idxVin] || '').trim().toUpperCase() : '';
+              const rawBrand = idxBrand !== -1 ? String(row[idxBrand] || '').trim().toUpperCase() : '';
+              const rawModel = idxModel !== -1 ? String(row[idxModel] || '').trim() : '';
+              const rawYearNum = idxYear !== -1 ? parseInt(toAsciiDigits(row[idxYear]), 10) : NaN;
+
+              if (!rawVin || rawVin.length < 8 || (!rawBrand && !rawModel) || rawVin.includes('#REF')) {
+                if (row.some(c => String(c || '').trim() !== '')) skippedSubtotals++;
+                continue;
+              }
+              if (!isNaN(rawYearNum) && rawYearNum < 2023) {
+                skippedLegacy++;
+                continue;
+              }
+
+              const trimCode = idxCode !== -1 ? safeTextCell(row[idxCode]) : '';
+              const arCol = idxColorAr !== -1 ? safeTextCell(row[idxColorAr]) : '';
+              const enCol = idxExtColorEn !== -1 ? safeTextCell(row[idxExtColorEn]) : '';
+              const colorExt = arCol || enCol || 'غير محدد';
+              const colorInt = idxInterior !== -1 ? (safeTextCell(row[idxInterior]) || '—') : '—';
+              const notes = idxNotes !== -1 ? safeTextCell(row[idxNotes]) : '';
+              const explicitAging = idxAgingCol !== -1 ? parseInt(toAsciiDigits(row[idxAgingCol]), 10) : NaN;
+
+              const whParsed = idxWhDate !== -1 ? parseFlexibleDate(row[idxWhDate]) : { date: null, invalidReason: null };
+              const dlParsed = idxDealerDate !== -1 ? parseFlexibleDate(row[idxDealerDate]) : { date: null, invalidReason: null };
+              const bkParsed = idxBookDate !== -1 ? parseFlexibleDate(row[idxBookDate]) : { date: null, invalidReason: null };
+
+              const dealerName = idxDealerName !== -1 ? safeTextCell(row[idxDealerName]) : '';
+              const location = sourceKey === 'consignment'
+                ? (dealerName || 'تاجر غير محدد')
+                : (idxLocation !== -1 ? (safeTextCell(row[idxLocation]) || 'غير محدد') : 'غير محدد');
+
+              parsedRows.push({
+                sourceKey, sourceLabel, sheetName,
+                brand: rawBrand || (sourceKey === 'kgm' ? 'KGM' : sheetName.toUpperCase()),
+                modelYear: isNaN(rawYearNum) ? '—' : String(rawYearNum),
+                modelYearNum: isNaN(rawYearNum) ? null : rawYearNum,
+                model: rawModel,
+                trim: trimCode,
+                modelTrim: [rawModel, trimCode].filter(Boolean).join(' — '),
+                vin: rawVin,
+                colorExt, colorInt,
+                locationOrDealer: location,
+                isConsignment: sourceKey === 'consignment',
+                explicitAging: isNaN(explicitAging) ? null : explicitAging,
+                whDate: whParsed.date, whDateError: whParsed.invalidReason,
+                dealerDate: dlParsed.date, dealerDateError: dlParsed.invalidReason,
+                bookingDate: bkParsed.date,
+                salesRep: idxSalesRep !== -1 ? safeTextCell(row[idxSalesRep]) : '',
+                customerName: idxCustomer !== -1 ? safeTextCell(row[idxCustomer]) : '',
+                paymentType: idxPayment !== -1 ? safeTextCell(row[idxPayment]) : '',
+                salesOrder: idxSO !== -1 ? safeTextCell(row[idxSO]) : '',
+                notes
+              });
+              sheetValidCount++;
+            }
+            if (sheetValidCount > 0) logs.push(`✅ [${sourceLabel}] "${sheetName}": ${sheetValidCount} سيارة.`);
+          });
+
+          if (skippedSubtotals > 0) logs.push(`🧹 [${sourceLabel}] تم تنظيف ${skippedSubtotals} صف مجاميع/فراغات.`);
+          if (skippedLegacy > 0) logs.push(`📅 [${sourceLabel}] تم تجاهل ${skippedLegacy} تبويب/صف قديم (< 2023).`);
+
+          rawSources[sourceKey] = { fileName: file.name, rows: parsedRows, logs };
+          updateSourceBadge(sourceKey, `✅ ${parsedRows.length} سيارة`, true);
+          reprocessAllSources();
+          showToast(`تم دمج ${parsedRows.length} سيارة من "${file.name}" بنجاح`, '✅');
+        } catch (err) {
+          console.error(err);
+          showToast('تعذر قراءة الملف — تأكد أنه ملف إكسل سليم', '⚠️');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function updateSourceBadge(sourceKey, text, isLoaded) {
+      const el = document.getElementById('status-' + sourceKey);
+      if (!el) return;
+      el.textContent = text;
+      el.className = isLoaded
+        ? 'text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full'
+        : 'text-[11px] font-bold text-slate-400';
+    }
+
+    /* -------------------------------------------------------------------------
+       2. REALISTIC DEMO DATA (Includes Audi A3 2026 كحلي with & without notes!)
+       ------------------------------------------------------------------------- */
+    function loadRealisticDemoData() {
+      isDemoMode = true;
+      document.getElementById('ref-date-input').value = '2026-12-02';
+      const d = (str) => parseFlexibleDate(str).date;
+
+      rawSources.daily = {
+        fileName: 'عينة_اليومية.xlsx',
+        logs: ['✅ [اليومية — عينة] 13 سيارة (تضم Audi A3 كحلي 2026 بملاحظات وبدون ملاحظات لتجربة الفلتر فورًا).'],
+        rows: [
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY2TA074982', colorExt: 'كحلي', colorInt: 'اسود', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: 6, whDate: d('2026-11-26'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY0TA079114', colorExt: 'كحلي', colorInt: 'اسود', locationOrDealer: 'A/RAWASH', isConsignment: false, explicitAging: 7, whDate: d('2026-11-25'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'حكه سوكه باب السائق تحتاج تلميع' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY2TA060676', colorExt: 'كحلي', colorInt: 'اسود', locationOrDealer: 'جراج 2', isConsignment: false, explicitAging: 36, whDate: d('2026-10-27'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: d('2026-11-24'), salesRep: 'حسام نزيه', customerName: 'عميل تجريبي (شركة فايزر)', paymentType: 'كاش', salesOrder: 'OK', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2024', modelYearNum: 2024, model: 'Q8', trim: 'Sline Plus', modelTrim: 'Q8 — Sline Plus', vin: 'WAUZZZF1XRD019837', colorExt: 'ابيض', colorInt: 'رمادي', locationOrDealer: 'فرع زايد', isConsignment: false, explicitAging: 777, whDate: d('2024-10-16'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'SPORTBACK SLINE', modelTrim: 'A3 — SPORTBACK SLINE', vin: 'WAUZZZGYXTA061929', colorExt: 'كحلي', colorInt: 'اسود', locationOrDealer: 'A/RAWASH', isConsignment: false, explicitAging: 263, whDate: d('2026-03-14'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'حادثه بمغسلة زايد' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY8TA042960', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'جراج 1', isConsignment: false, explicitAging: 349, whDate: d('2025-12-18'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'حكة كساحة خربوش اكصدام خلفى' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY3TA092150', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'A/RAWASH', isConsignment: false, explicitAging: 39, whDate: d('2026-10-24'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: d('2026-11-15'), salesRep: 'أحمد عادل', customerName: 'هند خالد محمد', paymentType: 'قسط', salesOrder: 'LOOSE LINK', notes: 'فضلات طيور وحكه كساحه / بدون طبب جنط' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'Q7', trim: 'SPORT', modelTrim: 'Q7 — SPORT', vin: 'WAUZZZ4M6TD022481', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'جراج 2', isConsignment: false, explicitAging: 28, whDate: d('2026-11-04'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'أودي', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A6', trim: 'S-Line', modelTrim: 'A6 — S-Line', vin: 'WAUZZZFN7TN028886', colorExt: 'فيراني', colorInt: 'اسود', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: 36, whDate: d('2026-10-27'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'حكة كساحه / شنطه مانيوال' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'فولكس', brand: 'VW', modelYear: '2026', modelYearNum: 2026, model: 'New Tiguan', trim: 'R-line', modelTrim: 'New Tiguan — R-line', vin: 'WVGZZZCT9TW614470', colorExt: 'فضي', colorInt: 'اسود', locationOrDealer: 'جراج 1', isConsignment: false, explicitAging: 19, whDate: d('2026-11-13'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'فولكس', brand: 'VW', modelYear: '2026', modelYearNum: 2026, model: 'Tayron', trim: 'R-line', modelTrim: 'Tayron — R-line', vin: 'WVGZZZR45TW035945', colorExt: 'فضي', colorInt: 'اسود', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: 204, whDate: d('2026-05-12'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'خربوش خفيف رفرف خلفي يمين' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'ستروين', brand: 'CITROEN', modelYear: '2027', modelYearNum: 2027, model: 'AIR CROSS C5', trim: 'Ultimate', modelTrim: 'AIR CROSS C5 — Ultimate', vin: 'VR7KBDGH0VL002274', colorExt: 'فيراني', colorInt: 'اسود', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: 29, whDate: d('2026-11-03'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'daily', sourceLabel: 'اليومية', sheetName: 'سكودا', brand: 'SKODA', modelYear: '2025', modelYearNum: 2025, model: 'Kodiaq', trim: 'Selection Suite', modelTrim: 'Kodiaq — Selection Suite', vin: 'TMBJC9PS4ST075437', colorExt: 'اسود', colorInt: 'بيج', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: 564, whDate: d('2025-05-17'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'تسلم باقرار — مرمة رفرف خلفي يمين ودهان اكصدام' }
+        ]
+      };
+
+      rawSources.consignment = {
+        fileName: 'عينة_الأمانة.xlsx',
+        logs: ['✅ [الأمانة — عينة] 6 سيارات لدى التجار (بأسماء التجار الكاملة).'],
+        rows: [
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY7TA041170', colorExt: 'كحلي', colorInt: 'اسود', locationOrDealer: 'الجاسر', isConsignment: true, explicitAging: null, whDate: d('2025-12-18'), whDateError: null, dealerDate: d('2026-11-18'), dealerDateError: null, bookingDate: null, salesRep: 'جلال', customerName: '', paymentType: '', salesOrder: '', notes: 'حكة مرايا يمين / بدون استبن' },
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A3', trim: 'Sedan S-Line', modelTrim: 'A3 — Sedan S-Line', vin: 'WAUZZZGY5TA061028', colorExt: 'فيراني', colorInt: 'اسود', locationOrDealer: 'سيارات القرش', isConsignment: true, explicitAging: null, whDate: d('2026-04-07'), whDateError: null, dealerDate: d('2026-05-03'), dealerDateError: null, bookingDate: null, salesRep: 'جلال', customerName: '', paymentType: '', salesOrder: '', notes: 'حكة كساحة صغيرة' },
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A6', trim: 'S-Line', modelTrim: 'A6 — S-Line', vin: 'WAUZZZFN3TN026763', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'سيارات القرش', isConsignment: true, explicitAging: null, whDate: d('2026-04-26'), whDateError: null, dealerDate: d('2026-09-28'), dealerDateError: null, bookingDate: null, salesRep: 'جلال', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'AUDI', modelYear: '2026', modelYearNum: 2026, model: 'A6', trim: 'S-Line', modelTrim: 'A6 — S-Line', vin: 'WAUZZZFN0TN026056', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'سكاى اوتوموتيف', isConsignment: true, explicitAging: null, whDate: d('2026-04-26'), whDateError: null, dealerDate: d('2026-08-12'), dealerDateError: null, bookingDate: null, salesRep: 'جلال', customerName: '', paymentType: '', salesOrder: '', notes: 'شنطة مانيوال' },
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'VW', modelYear: '2026', modelYearNum: 2026, model: 'Tayron', trim: 'R-line', modelTrim: 'Tayron — R-line', vin: 'WVGZZZR45TW008423', colorExt: 'فيراني غامق', colorInt: 'اسود', locationOrDealer: 'مكاوي', isConsignment: true, explicitAging: null, whDate: d('2025-12-01'), whDateError: null, dealerDate: d('2026-09-21'), dealerDateError: null, bookingDate: null, salesRep: 'جلال', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'consignment', sourceLabel: 'الأمانة', sheetName: 'جلال', brand: 'AUDI', modelYear: '2025', modelYearNum: 2025, model: 'Q8', trim: 'Sline Plus Black Kit', modelTrim: 'Q8 — Sline Plus Black Kit', vin: 'WAUZZZF15SD019850', colorExt: 'احمر', colorInt: 'اسود', locationOrDealer: 'الشركة المصرية التجارية', isConsignment: true, explicitAging: null, whDate: d('2025-06-04'), whDateError: null, dealerDate: d('2026-09-29'), dealerDateError: null, bookingDate: null, salesRep: 'خضر', customerName: '', paymentType: '', salesOrder: '', notes: '' }
+        ]
+      };
+
+      rawSources.kgm = {
+        fileName: 'عينة_KGM.xlsx',
+        logs: ['✅ [KGM — عينة] 5 سيارات بألوانها العربية الصحيحة.'],
+        rows: [
+          { sourceKey: 'kgm', sourceLabel: 'KGM', sheetName: 'يومية', brand: 'KGM', modelYear: '2024', modelYearNum: 2024, model: 'TORRES EVX', trim: 'TORRES EVX', modelTrim: 'TORRES EVX — TORRES EVX', vin: 'KPT00A12SRP006501', colorExt: 'ابيض', colorInt: '—', locationOrDealer: 'عباس العقاد', isConsignment: false, explicitAging: null, whDate: d('2024-10-29'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'الكهربا / خربوش جارح اسفل الفانوس الخلفي' },
+          { sourceKey: 'kgm', sourceLabel: 'KGM', sheetName: 'يومية', brand: 'KGM', modelYear: '2025', modelYearNum: 2025, model: 'ACTYON', trim: 'OTHERS', modelTrim: 'ACTYON — OTHERS', vin: 'KPBPS3AT1SP086942', colorExt: 'اسود', colorInt: '—', locationOrDealer: 'جراج 2', isConsignment: false, explicitAging: null, whDate: d('2025-10-06'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'عقد مسجل' },
+          { sourceKey: 'kgm', sourceLabel: 'KGM', sheetName: 'يومية', brand: 'KGM', modelYear: '2027', modelYearNum: 2027, model: 'TORRES_8SPEED', trim: 'PREMIUM', modelTrim: 'TORRES_8SPEED — PREMIUM', vin: 'KPTE0A1YSVP144962', colorExt: 'ابيض', colorInt: 'اسود', locationOrDealer: 'المعرض', isConsignment: false, explicitAging: null, whDate: d('2026-10-18'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'خربوش بالاكصدام الخلفي' },
+          { sourceKey: 'kgm', sourceLabel: 'KGM', sheetName: 'يومية', brand: 'KGM', modelYear: '2027', modelYearNum: 2027, model: 'TORRES_8SPEED', trim: 'PREMIUM', modelTrim: 'TORRES_8SPEED — PREMIUM', vin: 'KPTE0A1YSVP144978', colorExt: 'زيتي', colorInt: 'اسود', locationOrDealer: 'جراج 2', isConsignment: false, explicitAging: null, whDate: d('2026-11-11'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { sourceKey: 'kgm', sourceLabel: 'KGM', sheetName: 'يومية', brand: 'KGM', modelYear: '2027', modelYearNum: 2027, model: 'TORRES_8SPEED', trim: 'Advanced', modelTrim: 'TORRES_8SPEED — Advanced', vin: 'KPTE0A1YSVP144834', colorExt: 'اسود', colorInt: 'اسود', locationOrDealer: 'A/RAWASH', isConsignment: false, explicitAging: null, whDate: d('2026-11-10'), whDateError: null, dealerDate: null, dealerDateError: null, bookingDate: null, salesRep: 'عباس', customerName: '', paymentType: '', salesOrder: '', notes: '' }
+        ]
+      };
+
+      rawSources.sap = { fileName: null, rows: [], logs: [] };
+      updateSourceBadge('daily', '⚡ عينة (13)', true);
+      updateSourceBadge('consignment', '⚡ عينة (6)', true);
+      updateSourceBadge('kgm', '⚡ عينة (5)', true);
+      updateSourceBadge('sap', 'اختياري', false);
+
+      reprocessAllSources();
+      switchMainTab(1);
+      showToast('تم تحميل العينة (24 سيارة) — جرّب اختيار AUDI ← A3 Sedan S-Line ← 2026 ← كحلي!', '⚡');
+    }
+
+    /* -------------------------------------------------------------------------
+       3. UNIFICATION & CLASSIFICATION ENGINE
+       ------------------------------------------------------------------------- */
+    function reprocessAllSources(skipCacheSave) {
+      const refStr = document.getElementById('ref-date-input').value || '2026-12-02';
+      const refDate = parseFlexibleDate(refStr).date || new Date();
+      const looseLimit = Math.max(1, Number(document.getElementById('loose-limit-input').value) || 10);
+      const dealerLimit = Math.max(7, Number(document.getElementById('dealer-limit-input').value) || 45);
+      const branchKeywords = parseBranchKeywords();
+
+      const allRaw = [
+        ...rawSources.daily.rows,
+        ...rawSources.consignment.rows,
+        ...rawSources.kgm.rows,
+        ...rawSources.sap.rows
+      ];
+
+      const vinCounts = {};
+      allRaw.forEach(r => { vinCounts[r.vin] = (vinCounts[r.vin] || 0) + 1; });
+
+      unifiedRecords = allRaw.map(r => {
+        const qaAlerts = [];
+        if (r.whDateError) qaAlerts.push(`⚠️ ${r.whDateError}`);
+        if (r.dealerDateError) qaAlerts.push(`⚠️ تاريخ تاجر: ${r.dealerDateError}`);
+        if (vinCounts[r.vin] > 1) qaAlerts.push('🔴 شاسيه مكرر بين ملفين');
+
+        let companyAging = diffDays(refDate, r.whDate);
+        if (companyAging === null && r.explicitAging !== null && r.explicitAging >= 0) companyAging = r.explicitAging;
+        const dealerHoldDays = r.isConsignment ? diffDays(refDate, r.dealerDate) : null;
+        const bookingAgeDays = r.bookingDate ? diffDays(refDate, r.bookingDate) : null;
+
+        let agingTier = 'invalid', agingTierLabel = 'بدون تاريخ';
+        const isOldModelYear = r.modelYearNum !== null && r.modelYearNum <= 2025;
+        if (companyAging === null && !isOldModelYear) {
+          agingTier = 'invalid'; agingTierLabel = 'بدون تاريخ';
+        } else if ((companyAging !== null && companyAging > 90) || isOldModelYear) {
+          agingTier = 'red';
+          agingTierLabel = isOldModelYear && (companyAging === null || companyAging <= 90) ? `موديل ${r.modelYear}` : '+90 يوم';
+        } else if (companyAging >= 61) {
+          agingTier = 'orange'; agingTierLabel = '61–90 يوم';
+        } else if (companyAging >= 31) {
+          agingTier = 'yellow'; agingTierLabel = '31–60 يوم';
+        } else {
+          agingTier = 'green'; agingTierLabel = '0–30 يوم';
+        }
+
+        let allocationStatus = 'available', allocationLabel = 'متاح حر';
+        const soUpper = String(r.salesOrder || '').trim().toUpperCase();
+        const hasCustomer = Boolean(r.customerName);
+        const hasRep = Boolean(r.salesRep);
+
+        if (r.isConsignment) {
+          allocationStatus = 'consignment';
+          allocationLabel = 'أمانة لدى تاجر';
+          if (dealerHoldDays !== null && dealerHoldDays > dealerLimit) qaAlerts.push(`🚚 أمانة ${dealerHoldDays}ي`);
+        } else if (soUpper.includes('LOOSE')) {
+          allocationStatus = 'loose_link';
+          allocationLabel = 'محجوز (LOOSE LINK)';
+          if (bookingAgeDays !== null && bookingAgeDays > looseLimit) qaAlerts.push(`⏳ متأخر ${bookingAgeDays}ي`);
+        } else if (soUpper === 'OK' || /^\d{5,}$/.test(soUpper) || (hasCustomer && soUpper !== '')) {
+          allocationStatus = 'booked_ok';
+          allocationLabel = `محجوز مؤكد (${r.salesOrder || 'OK'})`;
+        } else if (hasCustomer) {
+          allocationStatus = 'loose_link';
+          allocationLabel = 'حجز بدون S.O';
+        } else if (hasRep) {
+          allocationStatus = 'unassigned_hold';
+          allocationLabel = 'مخصص لبائع (بلا عميل)';
+        }
+
+        const pdi = classifyPdi(r.notes);
+        const branchZone = r.isConsignment ? null : matchBranchZone(r.locationOrDealer, branchKeywords);
+
+        return {
+          ...r, companyAging, dealerHoldDays, bookingAgeDays,
+          agingTier, agingTierLabel, allocationStatus, allocationLabel,
+          pdiStatus: pdi.status, pdiLabel: pdi.label,
+          branchZone, isPriorityBranch: Boolean(branchZone),
+          qaAlerts
+        };
+      });
+
+      const hasData = unifiedRecords.length > 0;
+      document.getElementById('header-total-pill').textContent = `${unifiedRecords.length} سيارة`;
+      document.getElementById('badge-files-nav').classList.toggle('hidden', hasData);
+      document.getElementById('finder-empty-banner').classList.toggle('hidden', hasData);
+      document.getElementById('finder-workspace').classList.toggle('hidden', !hasData);
+
+      if (!skipCacheSave && !isDemoMode && hasData) {
+        try {
+          localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify(buildSlimSnapshotPayload()));
+        } catch (e) {}
+      }
+
+      rebuildCascadingDropdowns();
+      renderFinderResults();
+      renderIngestionLog();
+      renderManagerDashboard();
+      renderMultiAgentPayload();
+    }
+    var STOCK_CACHE_KEY = 'arabiat_stock_cache_v2';
+
+    function buildSlimSnapshotPayload() {
+      const refDate = document.getElementById('ref-date-input').value || '2026-12-02';
+      const slimRows = unifiedRecords.map(r => ({
+        sourceKey: r.sourceKey, sourceLabel: r.sourceLabel, sheetName: r.sheetName,
+        brand: r.brand, modelYear: r.modelYear, modelYearNum: r.modelYearNum,
+        model: r.model, trim: r.trim, modelTrim: r.modelTrim, vin: r.vin,
+        colorExt: r.colorExt, colorInt: r.colorInt,
+        locationOrDealer: r.locationOrDealer, isConsignment: r.isConsignment,
+        explicitAging: r.explicitAging,
+        whDate: r.whDate ? formatDateShort(r.whDate) : null, whDateError: r.whDateError,
+        dealerDate: r.dealerDate ? formatDateShort(r.dealerDate) : null, dealerDateError: r.dealerDateError,
+        bookingDate: r.bookingDate ? formatDateShort(r.bookingDate) : null,
+        salesRep: r.salesRep, customerName: r.customerName,
+        paymentType: r.paymentType, salesOrder: r.salesOrder, notes: r.notes
+      }));
+      return { refDate, rows: slimRows };
+    }
+
+    function restoreSnapshotObject(snap, sourceTitle) {
+      if (!snap || !Array.isArray(snap.rows) || !snap.rows.length) return false;
+      isDemoMode = false;
+      ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
+        rawSources[k] = { fileName: null, rows: [], logs: [] };
+        updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
+      });
+      if (snap.refDate) document.getElementById('ref-date-input').value = snap.refDate;
+      const restored = snap.rows.map(r => ({
+        ...r,
+        whDate: r.whDate ? parseFlexibleDate(r.whDate).date : null,
+        dealerDate: r.dealerDate ? parseFlexibleDate(r.dealerDate).date : null,
+        bookingDate: r.bookingDate ? parseFlexibleDate(r.bookingDate).date : null
+      }));
+      rawSources.sap = {
+        fileName: sourceTitle || 'stock.json',
+        rows: restored,
+        logs: [`⚡ تم تحميل المخزون الموحّد "${sourceTitle || 'stock.json'}" (${restored.length} سيارة) تلقائيًا.`]
+      };
+      updateSourceBadge('sap', `✅ ${restored.length} سيارة`, true);
+      reprocessAllSources(true);
+      switchMainTab(1);
+      return true;
+    }
+
+    function exportDailySnapshotJSON() {
+      if (!unifiedRecords.length) {
+        showToast('ارفع ملفات المخزون أولًا', '⚠️');
+        return;
+      }
+      const payload = buildSlimSnapshotPayload();
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'stock.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم حفظ ملف stock.json — ارفعه في مستودع المخزون على GitHub ليفتح تلقائيًا لكل البائعين!', '⚡');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    // Populates cascading filter dropdowns with live item counts
+    function populateSelectWithCounts(selectId, allLabel, countMap, currentVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return 'all';
+      const entries = Object.entries(countMap).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar'));
+      const totalCount = entries.reduce((sum, item) => sum + item[1], 0);
+      let html = `<option value="all">${escapeHtml(allLabel)} (${totalCount})</option>`;
+      html += entries.map(([val, cnt]) => `<option value="${escapeAttr(val)}">${escapeHtml(val)} (${cnt})</option>`).join('');
+      sel.innerHTML = html;
+      const isValid = currentVal && currentVal !== 'all' && Object.prototype.hasOwnProperty.call(countMap, currentVal);
+      sel.value = isValid ? currentVal : 'all';
+      return sel.value;
+    }
+
+    function rebuildCascadingDropdowns() {
+      let bVal = document.getElementById('f-brand').value || 'all';
+      let mVal = document.getElementById('f-model').value || 'all';
+      let yVal = document.getElementById('f-year').value || 'all';
+      let cVal = document.getElementById('f-color').value || 'all';
+
+      // Level 1: Brands (all records)
+      const brandMap = {};
+      unifiedRecords.forEach(r => { brandMap[r.brand] = (brandMap[r.brand] || 0) + 1; });
+      bVal = populateSelectWithCounts('f-brand', 'كل الماركات', brandMap, bVal);
+
+      // Level 2: Model & Trim (filtered by Brand)
+      const afterBrand = bVal === 'all' ? unifiedRecords : unifiedRecords.filter(r => r.brand === bVal);
+      const modelMap = {};
+      afterBrand.forEach(r => { modelMap[r.modelTrim] = (modelMap[r.modelTrim] || 0) + 1; });
+      mVal = populateSelectWithCounts('f-model', 'كل الطرازات والفئات', modelMap, mVal);
+
+      // Level 3: Year (filtered by Brand + Model)
+      const afterModel = mVal === 'all' ? afterBrand : afterBrand.filter(r => r.modelTrim === mVal);
+      const yearMap = {};
+      afterModel.forEach(r => { yearMap[r.modelYear] = (yearMap[r.modelYear] || 0) + 1; });
+      yVal = populateSelectWithCounts('f-year', 'كل الموديلات', yearMap, yVal);
+
+      // Level 4: Color (filtered by Brand + Model + Year)
+      const afterYear = yVal === 'all' ? afterModel : afterModel.filter(r => r.modelYear === yVal);
+      const colorMap = {};
+      afterYear.forEach(r => { colorMap[r.colorExt] = (colorMap[r.colorExt] || 0) + 1; });
+      populateSelectWithCounts('f-color', 'كل الألوان', colorMap, cVal);
+    }
+
+    function onCascadingFilterChange(level) {
+      if (level === 'brand') {
+        document.getElementById('f-model').value = 'all';
+        document.getElementById('f-year').value = 'all';
+        document.getElementById('f-color').value = 'all';
+      } else if (level === 'model') {
+        document.getElementById('f-year').value = 'all';
+        document.getElementById('f-color').value = 'all';
+      } else if (level === 'year') {
+        document.getElementById('f-color').value = 'all';
+      }
+      finderLimit = 90;
+      rebuildCascadingDropdowns();
+      renderFinderResults();
+    }
+
+    function toggleQuickChip(key) {
+      const next = !quickChips[key];
+      // Mutually exclusive allocation chips so user never gets 0 results by accident
+      if (next && ['free', 'consignment', 'booked'].includes(key)) {
+        quickChips.free = false;
+        quickChips.consignment = false;
+        quickChips.booked = false;
+        quickChips.ready = false;
+      }
+      if (next && key === 'ready') {
+        quickChips.free = false;
+        quickChips.consignment = false;
+        quickChips.booked = false;
+        quickChips.clean = false;
+      }
+      quickChips[key] = next;
+      finderLimit = 90;
+      updateQuickChipStyles();
+      renderFinderResults();
+    }
+
+    function updateQuickChipStyles() {
+      const activeStyles = {
+        ready: 'border-emerald-600 bg-emerald-600 text-white shadow-sm',
+        clean: 'border-blue-600 bg-blue-600 text-white shadow-sm',
+        free: 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-500',
+        branch: 'border-blue-600 bg-blue-50 text-blue-800 ring-1 ring-blue-500',
+        consignment: 'border-purple-600 bg-purple-50 text-purple-800 ring-1 ring-purple-500',
+        booked: 'border-amber-500 bg-amber-50 text-amber-900 ring-1 ring-amber-400'
+      };
+      Object.keys(quickChips).forEach(k => {
+        const btn = document.getElementById('chip-' + k);
+        if (!btn) return;
+        btn.className = quickChips[k]
+          ? `cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border transition ${activeStyles[k]}`
+          : 'cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+      });
+    }
+
+    function resetFinderFilters() {
+      document.getElementById('f-search').value = '';
+      document.getElementById('f-brand').value = 'all';
+      document.getElementById('f-model').value = 'all';
+      document.getElementById('f-year').value = 'all';
+      document.getElementById('f-color').value = 'all';
+      Object.keys(quickChips).forEach(k => { quickChips[k] = false; });
+      finderLimit = 90;
+      updateQuickChipStyles();
+      rebuildCascadingDropdowns();
+      renderFinderResults();
+    }
+
+    function setFinderViewMode(mode) {
+      finderViewMode = mode;
+      document.getElementById('view-btn-cards').className = mode === 'cards'
+        ? 'cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm transition'
+        : 'cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('view-btn-table').className = mode === 'table'
+        ? 'cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm transition'
+        : 'cursor-pointer min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('finder-cards-grid').classList.toggle('hidden', mode !== 'cards');
+      document.getElementById('finder-table-wrap').classList.toggle('hidden', mode !== 'table');
+      renderFinderResults();
+    }
+
+    function showMoreFinderRows() {
+      finderLimit += 90;
+      renderFinderResults();
+    }
+
+    function getFilteredFinderRecords() {
+      const q = (document.getElementById('f-search').value || '').trim().toLowerCase();
+      const brand = document.getElementById('f-brand').value;
+      const model = document.getElementById('f-model').value;
+      const year = document.getElementById('f-year').value;
+      const color = document.getElementById('f-color').value;
+      const sortMode = document.getElementById('f-sort').value;
+
+      const list = unifiedRecords.filter(r => {
+        if (brand !== 'all' && r.brand !== brand) return false;
+        if (model !== 'all' && r.modelTrim !== model) return false;
+        if (year !== 'all' && r.modelYear !== year) return false;
+        if (color !== 'all' && r.colorExt !== color) return false;
+
+        if (quickChips.ready && !(r.allocationStatus === 'available' && r.pdiStatus === 'clean')) return false;
+        if (quickChips.clean && r.pdiStatus !== 'clean') return false;
+        if (quickChips.free && r.allocationStatus !== 'available') return false;
+        if (quickChips.branch && !r.isPriorityBranch) return false;
+        if (quickChips.consignment && !r.isConsignment) return false;
+        if (quickChips.booked && !['booked_ok', 'loose_link', 'unassigned_hold'].includes(r.allocationStatus)) return false;
+
+        if (q) {
+          const hay = `${r.vin} ${r.brand} ${r.modelYear} ${r.modelTrim} ${r.colorExt} ${r.colorInt} ${r.locationOrDealer} ${r.salesRep} ${r.customerName} ${r.paymentType} ${r.salesOrder} ${r.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortMode === 'branch_first') {
+          if (a.isPriorityBranch !== b.isPriorityBranch) return a.isPriorityBranch ? -1 : 1;
+          if (a.allocationStatus !== b.allocationStatus) return a.allocationStatus === 'available' ? -1 : 1;
+          return (a.pdiStatus === 'clean' ? 0 : 1) - (b.pdiStatus === 'clean' ? 0 : 1);
+        }
+        if (sortMode === 'oldest') return (b.companyAging || 0) - (a.companyAging || 0);
+        if (sortMode === 'newest') return (a.companyAging ?? 99999) - (b.companyAging ?? 99999);
+        // Default: available + clean first, then consignment, then booked
+        const rank = (x) => {
+          if (x.allocationStatus === 'available' && x.pdiStatus === 'clean') return 0;
+          if (x.allocationStatus === 'available') return 1;
+          if (x.isConsignment && x.pdiStatus === 'clean') return 2;
+          if (x.isConsignment) return 3;
+          return 4;
+        };
+        const diff = rank(a) - rank(b);
+        if (diff !== 0) return diff;
+        if (a.isPriorityBranch !== b.isPriorityBranch) return a.isPriorityBranch ? -1 : 1;
+        return (a.companyAging ?? 99999) - (b.companyAging ?? 99999);
+      });
+
+      return list;
+    }
+
+    function getStatusStyle(r) {
+      if (r.allocationStatus === 'available') {
+        return { pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: '🟢', text: 'متاح حر' };
+      }
+      if (r.isConsignment) {
+        return { pill: 'bg-purple-50 text-purple-700 border-purple-200', dot: '🚚', text: 'أمانة لدى تاجر' };
+      }
+      if (r.allocationStatus === 'booked_ok') {
+        return { pill: 'bg-slate-100 text-slate-700 border-slate-300', dot: '🔒', text: r.allocationLabel };
+      }
+      return { pill: 'bg-amber-50 text-amber-800 border-amber-300', dot: '⏳', text: r.allocationLabel };
+    }
+
+    function copyVin(vin) {
+      copyTextToClipboard(vin, `تم نسخ الشاسيه ${vin}`, '📋');
+    }
+
+    function renderFinderResults() {
+      const list = getFilteredFinderRecords();
+      const freeCount = list.filter(r => r.allocationStatus === 'available').length;
+      const cleanCount = list.filter(r => r.pdiStatus === 'clean').length;
+      const brCount = list.filter(r => r.isPriorityBranch).length;
+
+      document.getElementById('stat-matched').textContent = list.length;
+      document.getElementById('stat-free').textContent = freeCount;
+      document.getElementById('stat-clean').textContent = cleanCount;
+      document.getElementById('stat-branch').textContent = brCount;
+
+      const sliced = list.slice(0, finderLimit);
+      document.getElementById('finder-count-label').textContent =
+        list.length === 0 ? 'لا توجد سيارات مطابقة' : `عرض ${sliced.length} من إجمالي ${list.length} سيارة مطابقة`;
+      document.getElementById('finder-more-wrap').classList.toggle('hidden', list.length <= finderLimit);
+
+      if (finderViewMode === 'cards') {
+        const grid = document.getElementById('finder-cards-grid');
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+              <div class="text-3xl">🔍</div>
+              <div class="text-sm font-black text-slate-800">لا توجد سيارة مطابقة لهذا البحث</div>
+              <p class="text-xs text-slate-500">جرّب مسح أحد الفلاتر أو التبديل لـ "كل الألوان" أو إزالة شرط "بدون ملاحظات".</p>
+              <button type="button" onclick="resetFinderFilters()" class="cursor-pointer mt-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">عرض كل السيارات</button>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = sliced.map(r => {
+          const st = getStatusStyle(r);
+          const noteBox = r.pdiStatus === 'clean'
+            ? `<div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 px-3 py-2 text-xs font-extrabold text-emerald-800 flex items-center gap-1.5"><span>✨</span><span>سليمة — بدون أي ملاحظات</span></div>`
+            : `<div class="rounded-2xl ${r.pdiStatus === 'critical' ? 'bg-rose-50/80 border-rose-200 text-rose-900' : 'bg-amber-50/80 border-amber-200 text-amber-900'} border px-3 py-2 text-xs leading-relaxed">
+                 <div class="font-black mb-0.5">${r.pdiStatus === 'critical' ? '⚠️ ملاحظة فنية:' : '📝 ملاحظة:'}</div>
+                 <div class="font-semibold">${escapeHtml(r.notes)}</div>
+               </div>`;
+
+          const bookingBlock = (r.salesRep || r.customerName || r.paymentType || r.bookingDate)
+            ? `<div class="rounded-2xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs space-y-1">
+                 ${r.customerName ? `<div><span class="text-slate-500 font-bold">العميل:</span> <strong class="text-slate-900">${escapeHtml(r.customerName)}</strong></div>` : ''}
+                 <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
+                   ${r.salesRep ? `<span><span class="text-slate-500 font-bold">${r.isConsignment ? 'مسؤول الأمانة:' : 'البائع:'}</span> <strong class="text-slate-800">${escapeHtml(r.salesRep)}</strong></span>` : ''}
+                   ${r.paymentType ? `<span><span class="text-slate-500 font-bold">السداد:</span> <strong class="text-slate-800">${escapeHtml(r.paymentType)}</strong></span>` : ''}
+                   ${r.bookingDate ? `<span><span class="text-slate-500 font-bold">تاريخ الحجز:</span> <strong class="text-slate-800">${formatDateShort(r.bookingDate)}</strong></span>` : ''}
+                 </div>
+               </div>`
+            : '';
+
+          const locLabel = r.isConsignment ? 'اسم التاجر' : 'المكان';
+          const branchTag = r.isPriorityBranch
+            ? `<span class="text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full">فرع المهندسين</span>`
+            : '';
+
+          const agingPill = r.agingTier === 'red'
+            ? `<span class="text-[11px] font-black text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg">${r.companyAging !== null ? r.companyAging + ' يوم' : r.agingTierLabel}</span>`
+            : `<span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">${r.companyAging !== null ? r.companyAging + ' يوم' : '—'}</span>`;
+
+          return `
+            <article class="bg-white rounded-3xl border border-slate-200/90 hover:border-blue-300 shadow-[0_1px_4px_rgba(15,23,42,0.03)] hover:shadow-md transition p-4 flex flex-col justify-between space-y-3 print-card">
+              <div class="space-y-3">
+                <!-- Top Row: Status + Year -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full border ${st.pill}">
+                    <span>${st.dot}</span><span>${escapeHtml(st.text)}</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    ${branchTag}
+                    <span class="text-xs font-black bg-slate-900 text-white px-2.5 py-0.5 rounded-full">${escapeHtml(r.modelYear)}</span>
+                  </div>
+                </div>
+
+                <!-- Car Title -->
+                <div>
+                  <div class="text-xs font-black text-blue-700">${escapeHtml(r.brand)} <span class="text-slate-400 font-bold">• ${escapeHtml(r.sourceLabel)}</span></div>
+                  <h3 class="text-base font-black text-slate-900 mt-0.5 leading-snug">${escapeHtml(r.modelTrim)}</h3>
+                </div>
+
+                <!-- Key Glanceable Info Grid -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-slate-50/90 rounded-2xl p-2.5 border border-slate-100">
+                    <div class="text-[10px] font-bold text-slate-400">اللون والفرش</div>
+                    <div class="font-extrabold text-slate-800 mt-0.5">${escapeHtml(r.colorExt)}</div>
+                    ${r.colorInt && r.colorInt !== '—' ? `<div class="text-[10px] font-bold text-slate-500">فرش: ${escapeHtml(r.colorInt)}</div>` : ''}
+                  </div>
+                  <div class="bg-slate-50/90 rounded-2xl p-2.5 border border-slate-100">
+                    <div class="text-[10px] font-bold text-slate-400">${locLabel}</div>
+                    <div class="font-extrabold text-slate-800 mt-0.5 truncate" title="${escapeAttr(r.locationOrDealer)}">${escapeHtml(r.locationOrDealer)}</div>
+                    ${r.isConsignment && r.dealerHoldDays !== null ? `<div class="text-[10px] font-extrabold text-purple-700">لدى التاجر منذ ${r.dealerHoldDays} يوم</div>` : ''}
+                  </div>
+                </div>
+
+                ${bookingBlock}
+                ${noteBox}
+              </div>
+
+              <!-- Footer: VIN copy + Aging -->
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" onclick="copyVin('${escapeAttr(r.vin)}')" title="اضغط لنسخ رقم الشاسيه" class="cursor-pointer font-mono text-[11px] font-bold text-slate-600 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 px-2.5 py-1 rounded-xl transition flex items-center gap-1">
+                  <span>📋</span><span>${escapeHtml(r.vin)}</span>
+                </button>
+                <div class="flex items-center gap-1.5" title="مدة البقاء في المخزون">
+                  <span class="text-[10px] font-bold text-slate-400">المخزون:</span>
+                  ${agingPill}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        const tbody = document.getElementById('finder-table-body');
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">لا توجد سيارات مطابقة للبحث الحالي.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = sliced.map(r => {
+          const st = getStatusStyle(r);
+          return `
+            <tr class="hover:bg-slate-50/80 align-top">
+              <td class="p-3">
+                <div class="font-black text-slate-900">${escapeHtml(r.brand)} ${escapeHtml(r.modelYear)}</div>
+                <div class="text-slate-600 font-bold mt-0.5">${escapeHtml(r.modelTrim)}</div>
+                <div class="text-[10px] text-slate-400 font-bold">${escapeHtml(r.sourceLabel)}</div>
+              </td>
+              <td class="p-3">
+                <div class="font-extrabold text-slate-800">${escapeHtml(r.colorExt)}</div>
+                <div class="text-[11px] text-slate-500">فرش: ${escapeHtml(r.colorInt)}</div>
+              </td>
+              <td class="p-3">
+                <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${st.pill}">
+                  ${st.dot} ${escapeHtml(st.text)}
+                </span>
+              </td>
+              <td class="p-3">
+                <div class="font-extrabold text-slate-800">${escapeHtml(r.locationOrDealer)}</div>
+                ${r.isPriorityBranch ? `<span class="inline-block mt-0.5 text-[10px] font-black bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">فرع المهندسين</span>` : ''}
+                ${r.isConsignment && r.dealerHoldDays !== null ? `<div class="text-[10px] font-bold text-purple-700 mt-0.5">عند التاجر: ${r.dealerHoldDays} يوم</div>` : ''}
+              </td>
+              <td class="p-3">
+                ${r.customerName ? `<div class="font-black text-slate-900">${escapeHtml(r.customerName)}</div>` : ''}
+                ${r.salesRep ? `<div class="text-[11px] font-bold text-slate-600">${r.isConsignment ? 'مسؤول الأمانة' : 'البائع'}: ${escapeHtml(r.salesRep)}</div>` : '<span class="text-slate-300">—</span>'}
+                ${r.paymentType ? `<div class="text-[10px] font-bold text-slate-500">${escapeHtml(r.paymentType)} ${r.bookingDate ? '• ' + formatDateShort(r.bookingDate) : ''}</div>` : ''}
+              </td>
+              <td class="p-3 max-w-[240px]">
+                ${r.pdiStatus === 'clean'
+                  ? '<span class="text-emerald-700 font-extrabold">✨ بدون ملاحظات</span>'
+                  : `<span class="${r.pdiStatus === 'critical' ? 'text-rose-700' : 'text-amber-800'} font-bold leading-relaxed">${escapeHtml(r.notes)}</span>`}
+              </td>
+              <td class="p-3">
+                <button type="button" onclick="copyVin('${escapeAttr(r.vin)}')" class="cursor-pointer font-mono text-[11px] font-bold text-slate-700 hover:text-blue-700 block">${escapeHtml(r.vin)}</button>
+                <div class="text-[11px] font-bold text-slate-500 mt-0.5">${r.companyAging !== null ? r.companyAging + ' يوم بالمخزون' : '—'}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function openMohandessinInFinder() {
+      resetFinderFilters();
+      quickChips.branch = true;
+      updateQuickChipStyles();
+      renderFinderResults();
+      switchMainTab(1);
+    }
+
+    /* -------------------------------------------------------------------------
+       5. MANAGER DASHBOARD & 4 RADARS (TAB 3)
+       ------------------------------------------------------------------------- */
+    function renderIngestionLog() {
+      const logBox = document.getElementById('qa-ingestion-log');
+      const allLogs = [
+        ...rawSources.daily.logs,
+        ...rawSources.consignment.logs,
+        ...rawSources.kgm.logs,
+        ...rawSources.sap.logs
+      ];
+      if (!allLogs.length) {
+        logBox.innerHTML = '<p>💡 تلميح: كل الملفات تُقرأ داخل جهازك فقط بخصوصية تامة 100% بدون رفعها لأي موقع خارجي.</p>';
+        return;
+      }
+      logBox.innerHTML = allLogs.map(l => `<div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 font-bold text-slate-700">${l}</div>`).join('');
+    }
+
+    function renderManagerDashboard() {
+      const total = unifiedRecords.length;
+      const available = unifiedRecords.filter(r => r.allocationStatus === 'available');
+      const consignment = unifiedRecords.filter(r => r.isConsignment);
+      const redCars = unifiedRecords.filter(r => r.agingTier === 'red');
+      const orangeCars = unifiedRecords.filter(r => r.agingTier === 'orange');
+      const yellowCars = unifiedRecords.filter(r => r.agingTier === 'yellow');
+      const greenCars = unifiedRecords.filter(r => r.agingTier === 'green');
+
+      const pdiCritical = unifiedRecords.filter(r => r.pdiStatus === 'critical');
+      const pdiMinor = unifiedRecords.filter(r => r.pdiStatus === 'minor');
+      const looseLimit = Math.max(1, Number(document.getElementById('loose-limit-input').value) || 10);
+      const dealerLimit = Math.max(7, Number(document.getElementById('dealer-limit-input').value) || 45);
+
+      const looseAll = unifiedRecords.filter(r => r.allocationStatus === 'loose_link');
+      const looseOverdue = looseAll.filter(r => r.bookingAgeDays !== null && r.bookingAgeDays > looseLimit);
+      const unassignedHolds = unifiedRecords.filter(r => r.allocationStatus === 'unassigned_hold');
+      const dealerRecall = consignment.filter(r => (r.dealerHoldDays !== null && r.dealerHoldDays > dealerLimit) || r.agingTier === 'red');
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-total-sub').textContent = `${available.length} حر | ${consignment.length} أمانة`;
+      document.getElementById('kpi-red').textContent = redCars.length;
+      document.getElementById('kpi-red-sub').textContent = `${redCars.filter(r => r.allocationStatus === 'available').length} حر | ${redCars.filter(r => r.isConsignment).length} أمانة`;
+
+      const redBadge = document.getElementById('badge-red-nav');
+      redBadge.textContent = redCars.length;
+      redBadge.classList.toggle('hidden', redCars.length === 0);
+
+      document.getElementById('kpi-warn').textContent = orangeCars.length + yellowCars.length;
+      document.getElementById('kpi-warn-sub').textContent = `${orangeCars.length} (61–90ي) | ${yellowCars.length} (31–60ي)`;
+      document.getElementById('kpi-pdi').textContent = pdiCritical.length + pdiMinor.length;
+      document.getElementById('kpi-pdi-sub').textContent = `${pdiCritical.length} هامة | ${pdiMinor.length} نواقص/تلميع`;
+      document.getElementById('kpi-loose').textContent = looseAll.length + unassignedHolds.length;
+      document.getElementById('kpi-loose-sub').textContent = `${looseOverdue.length} متأخر | ${unassignedHolds.length} بلا عميل`;
+      document.getElementById('kpi-dealer').textContent = dealerRecall.length;
+      document.getElementById('kpi-dealer-sub').textContent = `من ${consignment.length} لدى التجار`;
+
+      const validAges = unifiedRecords.map(r => r.companyAging).filter(a => a !== null);
+      const avgAge = validAges.length ? Math.round(validAges.reduce((s, a) => s + a, 0) / validAges.length) : 0;
+      document.getElementById('avg-aging-label').textContent = validAges.length ? `متوسط العمر: ${avgAge} يوم` : 'متوسط العمر: —';
+
+      const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) : '0.0';
+      document.getElementById('aging-progress-bar').innerHTML = total === 0
+        ? '<div class="w-full bg-slate-100"></div>'
+        : `<div style="width:${pct(greenCars.length)}%" class="bg-emerald-500"></div>
+           <div style="width:${pct(yellowCars.length)}%" class="bg-amber-400"></div>
+           <div style="width:${pct(orangeCars.length)}%" class="bg-orange-500"></div>
+           <div style="width:${pct(redCars.length)}%" class="bg-rose-500"></div>`;
+
+      document.getElementById('aging-legend').innerHTML = `
+        <div class="bg-emerald-50/70 rounded-xl px-3 py-2 font-bold text-emerald-800">🟢 0–30 يوم: ${greenCars.length} (${pct(greenCars.length)}%)</div>
+        <div class="bg-amber-50/70 rounded-xl px-3 py-2 font-bold text-amber-800">🟡 31–60 يوم: ${yellowCars.length} (${pct(yellowCars.length)}%)</div>
+        <div class="bg-orange-50/70 rounded-xl px-3 py-2 font-bold text-orange-800">🟠 61–90 يوم: ${orangeCars.length} (${pct(orangeCars.length)}%)</div>
+        <div class="bg-rose-50/70 rounded-xl px-3 py-2 font-bold text-rose-800">🔴 +90ي / موديل سابق: ${redCars.length} (${pct(redCars.length)}%)</div>
+      `;
+
+      // Branch Mohandessin Card
+      const branchKeywords = parseBranchKeywords();
+      const branchCars = unifiedRecords.filter(r => r.isPriorityBranch);
+      document.getElementById('priority-branch-title').textContent = `🏢 فرع المهندسين (${branchKeywords.join(' + ')})`;
+      document.getElementById('priority-branch-count').textContent = `${branchCars.length} سيارة`;
+
+      if (branchCars.length === 0) {
+        document.getElementById('priority-branch-body').innerHTML = '<p class="text-slate-400">لا توجد سيارات مسجلة بفرع المهندسين في الملفات المحمَّلة.</p>';
+      } else {
+        document.getElementById('priority-branch-body').innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            ${branchKeywords.map(kw => {
+              const z = branchCars.filter(r => r.branchZone === kw);
+              const zFree = z.filter(r => r.allocationStatus === 'available').length;
+              const zClean = z.filter(r => r.allocationStatus === 'available' && r.pdiStatus === 'clean').length;
+              return `
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-xs font-black text-blue-700">${escapeHtml(kw)}</div>
+                  <div class="text-xl font-black text-slate-900 mt-0.5">${z.length}</div>
+                  <div class="text-[11px] font-bold text-emerald-700">${zFree} حر (${zClean} سليم)</div>
+                </div>`;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // Brand Matrix
+      const brandMap = {};
+      unifiedRecords.forEach(r => {
+        if (!brandMap[r.brand]) brandMap[r.brand] = { total: 0, free: 0, cons: 0, red: 0, cleanFree: 0 };
+        brandMap[r.brand].total++;
+        if (r.allocationStatus === 'available') {
+          brandMap[r.brand].free++;
+          if (r.pdiStatus === 'clean') brandMap[r.brand].cleanFree++;
+        }
+        if (r.isConsignment) brandMap[r.brand].cons++;
+        if (r.agingTier === 'red') brandMap[r.brand].red++;
+      });
+      const brands = Object.entries(brandMap).sort((a, b) => b[1].total - a[1].total);
+      document.getElementById('brand-matrix-container').innerHTML = !brands.length
+        ? '<p class="text-xs text-slate-400">ارفع الملفات لعرض ملخص الماركات.</p>'
+        : `<table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="p-2.5 font-extrabold">الماركة</th>
+                <th class="p-2.5 font-extrabold">الإجمالي</th>
+                <th class="p-2.5 font-extrabold text-emerald-700">متاح حر</th>
+                <th class="p-2.5 font-extrabold text-blue-700">حر وبدون ملاحظات</th>
+                <th class="p-2.5 font-extrabold text-purple-700">أمانة لدى التجار</th>
+                <th class="p-2.5 font-extrabold text-rose-700">تقادم حرج (+90ي)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${brands.map(([b, s]) => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-2.5 font-black text-slate-900">${escapeHtml(b)}</td>
+                  <td class="p-2.5 font-bold">${s.total}</td>
+                  <td class="p-2.5 font-extrabold text-emerald-700">${s.free}</td>
+                  <td class="p-2.5 font-extrabold text-blue-700">${s.cleanFree}</td>
+                  <td class="p-2.5 font-bold text-purple-700">${s.cons}</td>
+                  <td class="p-2.5 font-black text-rose-600">${s.red}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+
+      // Radar 1
+      const r1 = unifiedRecords.filter(r => r.agingTier === 'red' || r.agingTier === 'orange').sort((a, b) => (b.companyAging || 0) - (a.companyAging || 0));
+      document.getElementById('radar-content-1').innerHTML = renderSimpleRadarTable(r1, 'لا توجد سيارات متقادمة (+60 يوم) حاليًا.', 'aging');
+
+      // Radar 2
+      const r2 = [...pdiCritical, ...pdiMinor].sort((a, b) => (a.pdiStatus === 'critical' ? -1 : 1) - (b.pdiStatus === 'critical' ? -1 : 1) || (b.companyAging || 0) - (a.companyAging || 0));
+      document.getElementById('radar-content-2').innerHTML = renderSimpleRadarTable(r2, '✨ جميع السيارات سليمة بدون ملاحظات.', 'pdi');
+
+      // Radar 3
+      const r3 = [...looseAll, ...unassignedHolds].sort((a, b) => (b.bookingAgeDays || 999) - (a.bookingAgeDays || 999));
+      document.getElementById('radar-content-3').innerHTML = renderSimpleRadarTable(r3, '✅ لا توجد حجوزات معلقة حاليًا.', 'loose');
+
+      // Radar 4: Dealer Scorecard + Consignment list
+      const dealerStats = {};
+      consignment.forEach(r => {
+        const dName = r.locationOrDealer;
+        if (!dealerStats[dName]) dealerStats[dName] = { count: 0, maxHold: 0, recall: 0 };
+        dealerStats[dName].count++;
+        if (r.dealerHoldDays !== null && r.dealerHoldDays > dealerStats[dName].maxHold) dealerStats[dName].maxHold = r.dealerHoldDays;
+        if ((r.dealerHoldDays !== null && r.dealerHoldDays > dealerLimit) || r.agingTier === 'red') dealerStats[dName].recall++;
+      });
+      const dealers = Object.entries(dealerStats).sort((a, b) => b[1].maxHold - a[1].maxHold);
+      const scorecardHtml = !dealers.length ? '' : `
+        <div class="overflow-x-auto border border-purple-200 rounded-2xl">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-purple-50 text-purple-900 border-b border-purple-200">
+                <th class="p-2.5 font-extrabold">اسم التاجر</th>
+                <th class="p-2.5 font-extrabold">عدد السيارات</th>
+                <th class="p-2.5 font-extrabold">أطول مدة عند التاجر</th>
+                <th class="p-2.5 font-extrabold">مرشح للسحب</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-purple-100">
+              ${dealers.map(([name, st]) => `
+                <tr>
+                  <td class="p-2.5 font-black text-slate-900">${escapeHtml(name)}</td>
+                  <td class="p-2.5 font-bold">${st.count}</td>
+                  <td class="p-2.5 font-black ${st.maxHold > dealerLimit ? 'text-rose-600' : 'text-slate-700'}">${st.maxHold} يوم</td>
+                  <td class="p-2.5 font-bold">${st.recall} سيارة</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+
+      const r4 = [...consignment].sort((a, b) => (b.dealerHoldDays || 0) - (a.dealerHoldDays || 0));
+      document.getElementById('radar-content-4').innerHTML = scorecardHtml + renderSimpleRadarTable(r4, 'لا توجد سيارات أمانة محمَّلة.', 'dealer');
+    }
+
+    function renderSimpleRadarTable(rows, emptyMsg, mode) {
+      if (!rows.length) {
+        return `<div class="p-6 text-center text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl">${emptyMsg}</div>`;
+      }
+      return `
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-xs text-right border-collapse min-w-[740px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="p-2.5 font-extrabold">السيارة واللون</th>
+                <th class="p-2.5 font-extrabold">الشاسيه</th>
+                <th class="p-2.5 font-extrabold">${mode === 'dealer' ? 'اسم التاجر' : 'المكان / التاجر'}</th>
+                <th class="p-2.5 font-extrabold">عمر المخزون</th>
+                ${mode === 'dealer' ? '<th class="p-2.5 font-extrabold text-purple-700">عند التاجر</th>' : ''}
+                <th class="p-2.5 font-extrabold">${mode === 'loose' ? 'البائع والعميل' : 'الحالة'}</th>
+                <th class="p-2.5 font-extrabold">الملاحظات</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.slice(0, 120).map(r => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-2.5">
+                    <div class="font-black text-slate-900">${escapeHtml(r.brand)} ${escapeHtml(r.modelYear)} ${escapeHtml(r.modelTrim)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(r.colorExt)}</div>
+                  </td>
+                  <td class="p-2.5 font-mono text-[11px] font-bold text-slate-700">${escapeHtml(r.vin)}</td>
+                  <td class="p-2.5 font-bold text-slate-800">${escapeHtml(r.locationOrDealer)}</td>
+                  <td class="p-2.5 font-black ${r.agingTier === 'red' ? 'text-rose-600' : 'text-slate-700'}">${r.companyAging !== null ? r.companyAging + ' يوم' : '—'}</td>
+                  ${mode === 'dealer' ? `<td class="p-2.5 font-black text-purple-700">${r.dealerHoldDays !== null ? r.dealerHoldDays + ' يوم' : '—'}</td>` : ''}
+                  <td class="p-2.5">
+                    ${mode === 'loose'
+                      ? `<div class="font-bold text-slate-900">${escapeHtml(r.salesRep || '—')} • ${escapeHtml(r.customerName || 'بلا عميل')}</div><div class="text-[10px] text-slate-500">${r.bookingAgeDays !== null ? 'منذ ' + r.bookingAgeDays + ' يوم' : 'بدون تاريخ'}</div>`
+                      : `<span class="font-bold text-slate-700">${escapeHtml(r.allocationLabel)}</span>`}
+                  </td>
+                  <td class="p-2.5 max-w-[230px] text-slate-600 font-semibold">${r.notes ? escapeHtml(r.notes) : '<span class="text-emerald-700 font-bold">✨ بدون ملاحظات</span>'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       6. ORGANIZED FULL EXCEL (.xlsx) & ONE-CLICK SNAPSHOT (.json) EXPORTS
+       ------------------------------------------------------------------------- */
+    function exportOrganizedExcel() {
+      if (!unifiedRecords.length) {
+        showToast('ارفع ملفات المخزون أو شغّل العينة أولًا', '⚠️');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('تعذر تحميل مكتبة الإكسل — جرّب مرة أخرى', '⚠️');
+        return;
+      }
+
+      const rowsForSheet = unifiedRecords.map(r => ({
+        'المصدر': r.sourceLabel,
+        'الماركة': r.brand,
+        'سنة الموديل': r.modelYear,
+        'الطراز والفئة': r.modelTrim,
+        'اللون الخارجي': r.colorExt,
+        'الفرش': r.colorInt,
+        'حالة التوافر': r.allocationLabel,
+        'المكان / اسم التاجر': r.locationOrDealer,
+        'فرع المهندسين': r.branchZone || '',
+        'بدون ملاحظات؟': r.pdiStatus === 'clean' ? 'نعم (سليمة)' : 'لا (بها ملاحظة)',
+        'الملاحظات': r.notes || '',
+        'اسم البائع / مسؤول الأمانة': r.salesRep || '',
+        'اسم العميل': r.customerName || '',
+        'طريقة السداد': r.paymentType || '',
+        'تاريخ الحجز': formatDateShort(r.bookingDate),
+        'Sales Order': r.salesOrder || '',
+        'رقم الشاسيه (VIN)': r.vin,
+        'تاريخ استلام المخازن': formatDateShort(r.whDate),
+        'عمر المخزون (أيام)': r.companyAging ?? '',
+        'تاريخ استلام التاجر': formatDateShort(r.dealerDate),
+        'مدة البقاء عند التاجر (أيام)': r.dealerHoldDays ?? ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rowsForSheet);
+      ws['!cols'] = [
+        { wch: 10 }, { wch: 10 }, { wch: 11 }, { wch: 26 }, { wch: 14 }, { wch: 12 },
+        { wch: 20 }, { wch: 24 }, { wch: 14 }, { wch: 15 }, { wch: 36 }, { wch: 18 },
+        { wch: 24 }, { wch: 12 }, { wch: 13 }, { wch: 14 }, { wch: 21 }, { wch: 15 },
+        { wch: 14 }, { wch: 15 }, { wch: 16 }
+      ];
+      ws['!views'] = [{ rightToLeft: true }];
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, 'المخزون الموحد الكامل');
+
+      // Second sheet: Mohandessin branch cars only for instant access
+      const brRows = rowsForSheet.filter(row => row['فرع المهندسين'] !== '');
+      if (brRows.length > 0) {
+        const wsBr = XLSX.utils.json_to_sheet(brRows);
+        wsBr['!cols'] = ws['!cols'];
+        wsBr['!views'] = [{ rightToLeft: true }];
+        XLSX.utils.book_append_sheet(wb, wsBr, 'فرع المهندسين فقط');
+      }
+
+      const dateStr = document.getElementById('ref-date-input').value || 'today';
+      XLSX.writeFile(wb, `Arabiat_Unified_Stock_${dateStr}.xlsx`);
+      showToast('تم تنزيل ملف الإكسل الموحّد والمنظّم بالكامل (ورقتان: الكل + المهندسين)!', '📊');
+    }
+
+    /* -------------------------------------------------------------------------
+       7. MULTI-AGENT PAYLOAD GENERATOR (TAB 4)
+       ------------------------------------------------------------------------- */
+    function renderMultiAgentPayload() {
+      const box = document.getElementById('multi-agent-payload-box');
+      if (!unifiedRecords.length) {
+        box.value = 'ارفع ملفات اليوم (أو شغّل العينة) لتوليد حزمة الوكلاء الثلاثة تلقائيًا...';
+        return;
+      }
+
+      const refDateStr = document.getElementById('ref-date-input').value || '2026-12-02';
+      const branchKeywords = parseBranchKeywords();
+      const looseLimit = Number(document.getElementById('loose-limit-input').value) || 10;
+      const dealerLimit = Number(document.getElementById('dealer-limit-input').value) || 45;
+      const mgrNotes = (document.getElementById('manager-waitlist-notes').value || '').trim();
+
+      const total = unifiedRecords.length;
+      const free = unifiedRecords.filter(r => r.allocationStatus === 'available');
+      const cons = unifiedRecords.filter(r => r.isConsignment);
+      const red = unifiedRecords.filter(r => r.agingTier === 'red');
+      const orange = unifiedRecords.filter(r => r.agingTier === 'orange');
+      const yellow = unifiedRecords.filter(r => r.agingTier === 'yellow');
+      const green = unifiedRecords.filter(r => r.agingTier === 'green');
+
+      const redClean = red.filter(r => r.pdiStatus === 'clean').sort((a, b) => (b.companyAging || 0) - (a.companyAging || 0));
+      const redPdi = red.filter(r => r.pdiStatus !== 'clean').sort((a, b) => (b.companyAging || 0) - (a.companyAging || 0));
+      const orangeFree = orange.filter(r => r.allocationStatus === 'available' || r.isConsignment).sort((a, b) => (b.companyAging || 0) - (a.companyAging || 0));
+      const pdiCrit = unifiedRecords.filter(r => r.pdiStatus === 'critical');
+      const pdiMin = unifiedRecords.filter(r => r.pdiStatus === 'minor');
+      const looseOverdue = unifiedRecords.filter(r => r.allocationStatus === 'loose_link' && r.bookingAgeDays !== null && r.bookingAgeDays > looseLimit);
+      const unassigned = unifiedRecords.filter(r => r.allocationStatus === 'unassigned_hold');
+      const dealerRecall = cons.filter(r => (r.dealerHoldDays !== null && r.dealerHoldDays > dealerLimit) || r.agingTier === 'red').sort((a, b) => (b.dealerHoldDays || 0) - (a.dealerHoldDays || 0));
+      const qaAnomalies = unifiedRecords.filter(r => r.qaAlerts.some(a => a.includes('تاريخ') || a.includes('مكرر')));
+
+      const branchAll = unifiedRecords.filter(r => r.isPriorityBranch);
+      const branchBreakdown = branchKeywords.map(kw => {
+        const z = branchAll.filter(r => r.branchZone === kw);
+        return `${kw}: ${z.length} (${z.filter(r => r.allocationStatus === 'available').length} حر)`;
+      }).join(' | ');
+      const branchFree = branchAll.filter(r => r.allocationStatus === 'available').sort((a, b) => (b.companyAging || 0) - (a.companyAging || 0));
+
+      const fmtRow = (r) => `- ${r.brand} ${r.modelYear} ${r.modelTrim} | VIN: ${r.vin} | لون: ${r.colorExt} | موقع/تاجر: ${r.locationOrDealer}${r.isPriorityBranch ? ` [المهندسين - ${r.branchZone}]` : ''} | عمر الشركة: ${r.companyAging !== null ? r.companyAging + 'ي' : 'خطأ'}${r.isConsignment ? ` | عمر التاجر: ${r.dealerHoldDays !== null ? r.dealerHoldDays + 'ي' : '—'}` : ''} | الحالة: ${r.allocationLabel}${r.notes ? ` | ملاحظة: ${r.notes}` : ''}`;
+
+      box.value = [
+        `【حزمة رقابة المخزون والـ Aging — Arabiat Egypt (v2.0)】`,
+        `تاريخ التقرير: ${refDateStr} | فرع الأولوية: فرع المهندسين (${branchKeywords.join(' + ')}) | وضع البيانات: ${isDemoMode ? 'عينة محاكاة' : 'ملفات يومية حية'}`,
+        `القاعدة الحاكمة: صلاحية الخصومات والحملات محصورة في رفع مقترح رسمي للإدارة العليا فقط.`,
+        ``,
+        `1) الملخص الرقمي الموحّد (${total} سيارة):`,
+        `- متاح حر: ${free.length} | أمانة لدى التجار: ${cons.length} | محجوز/معلق: ${total - free.length - cons.length}`,
+        `- شرائح التقادم: 🔴 أحمر: ${red.length} | 🟠 برتقالي: ${orange.length} | 🟡 أصفر: ${yellow.length} | 🟢 أخضر: ${green.length}`,
+        `- الملاحظات الفنية: هامة (${pdiCrit.length}) | نواقص/تلميع (${pdiMin.length})`,
+        `- الحجوزات المعلقة: LOOSE LINK (>${looseLimit}ي): ${looseOverdue.length} | تخصيص بلا عميل: ${unassigned.length}`,
+        `- أمانة مرشحة للسحب: ${dealerRecall.length} من إجمالي ${cons.length}`,
+        `- مخزون فرع المهندسين: ${branchAll.length} سيارة (${branchBreakdown})`,
+        ``,
+        `2) تقادم حرج سليم فنيًا لمذكرة الإدارة العليا (${redClean.length} سيارة):`,
+        ...(redClean.length ? redClean.slice(0, 15).map(fmtRow) : ['- لا توجد سيارات.']),
+        ``,
+        `3) تقادم حرج به ملاحظات فنية / PDI (${redPdi.length} سيارة):`,
+        ...(redPdi.length ? redPdi.slice(0, 15).map(fmtRow) : ['- لا توجد سيارات.']),
+        ``,
+        `4) شريحة الخطر البرتقالية 61–90 يوم (${orangeFree.length} سيارة):`,
+        ...(orangeFree.length ? orangeFree.slice(0, 10).map(fmtRow) : ['- لا توجد سيارات.']),
+        ``,
+        `5) الحجوزات المعلقة LOOSE LINK والتخصيص بلا عميل (${looseOverdue.length + unassigned.length} حالة):`,
+        ...((looseOverdue.length + unassigned.length)
+          ? [...looseOverdue, ...unassigned].slice(0, 15).map(r => `- ${r.brand} ${r.modelYear} ${r.modelTrim} | VIN: ${r.vin} | البائع: ${r.salesRep || '—'} | العميل: ${r.customerName || 'بلا عميل'} | الحالة: ${r.allocationLabel} | عمر الحجز: ${r.bookingAgeDays !== null ? r.bookingAgeDays + 'ي' : 'بدون تاريخ'} | موقع: ${r.locationOrDealer}`)
+          : ['- لا توجد حالات.']),
+        ``,
+        `6) رادار استرداد الأمانة من التجار (${dealerRecall.length} سيارة):`,
+        ...(dealerRecall.length ? dealerRecall.slice(0, 15).map(fmtRow) : ['- لا توجد سيارات.']),
+        ``,
+        `7) سيارات فرع المهندسين المتاحة الحرة (${branchFree.length} سيارة — ${branchBreakdown}):`,
+        ...(branchFree.length ? branchFree.slice(0, 15).map(fmtRow) : ['- لا توجد سيارات حرة حاليًا.']),
+        ``,
+        `8) تنبيهات شذوذ البيانات (${qaAnomalies.length} حالة):`,
+        ...(qaAnomalies.length ? qaAnomalies.map(r => `- VIN: ${r.vin} (${r.locationOrDealer}) | ${r.qaAlerts.join(' ، ')}`) : ['- صفر أخطاء تواريخ أو تكرار شاسيهات.']),
+        ...(mgrNotes ? ['', `9) ملاحظات إضافية من مدير الفرع:`, mgrNotes] : [])
+      ].join('\n');
+    }
+
+    function copyTextToClipboard(text, successMsg, icon = '📋') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? successMsg : 'انسخ النص يدويًا (Ctrl+C)', ok ? icon : '⚠️');
+      } catch (e) {
+        showToast('انسخ النص يدويًا (Ctrl+C)', '⚠️');
+      }
+    }
+
+    function copyFullPromptWithPayload() {
+      if (!unifiedRecords.length) { showToast('ارفع الملفات أو شغّل العينة أولًا', '⚠️'); return; }
+      copyTextToClipboard(MULTI_AGENT_PROMPT_V2 + '\n' + document.getElementById('multi-agent-payload-box').value, 'تم نسخ (الوكلاء + الأرقام معًا) — الصقها في Gemini فورًا!', '🚀');
+    }
+    function copyMultiAgentPayload() {
+      if (!unifiedRecords.length) { showToast('ارفع الملفات أو شغّل العينة أولًا', '⚠️'); return; }
+      copyTextToClipboard(document.getElementById('multi-agent-payload-box').value, 'تم نسخ الأرقام فقط للـ Gem المحفوظ!', '📋');
+    }
+    function copyAgentsPromptOnly() {
+      copyTextToClipboard(MULTI_AGENT_PROMPT_V2, 'تم نسخ تعليمات الوكلاء الثلاثة لحفظها في Gemini Gems!', '📝');
+    }
+
+    /* -------------------------------------------------------------------------
+       8. NAVIGATION & MODALS
+       ------------------------------------------------------------------------- */
+    function switchMainTab(num) {
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById('panel-tab-' + i);
+        const btn = document.getElementById('nav-tab-' + i);
+        if (!panel || !btn) continue;
+        const active = i === num;
+        panel.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center sm:justify-start gap-1.5 bg-white text-blue-700 shadow-sm'
+          : 'cursor-pointer min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center sm:justify-start gap-1.5 text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    function switchRadarTab(num) {
+      const colors = { 1: 'bg-rose-600 text-white', 2: 'bg-amber-600 text-white', 3: 'bg-indigo-600 text-white', 4: 'bg-purple-700 text-white' };
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('radar-content-' + i).classList.toggle('hidden', i !== num);
+        document.getElementById('radar-btn-' + i).className = i === num
+          ? `cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black ${colors[i]}`
+          : 'cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+      }
+    }
+
+    function openClearModal() { document.getElementById('clear-modal').classList.remove('hidden'); }
+    function closeClearModal() { document.getElementById('clear-modal').classList.add('hidden'); }
+
+    function confirmClearAll() {
+      isDemoMode = false;
+      try { localStorage.removeItem(STOCK_CACHE_KEY); } catch (e) {}
+      ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
+        rawSources[k] = { fileName: null, rows: [], logs: [] };
+        updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
+      });
+      document.getElementById('manager-waitlist-notes').value = '';
+      closeClearModal();
+      resetFinderFilters();
+      reprocessAllSources(true);
+      switchMainTab(2);
+      showToast('تم تفريغ الشاشة بالكامل', '🗑️');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    (function init() {
+      const now = new Date();
+      document.getElementById('ref-date-input').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      reprocessAllSources(true);
+      switchMainTab(1);
+      switchRadarTab(1);
+
+      // 1) Auto-fetch daily stock.json published alongside index.html on GitHub Pages
+      fetch('./stock.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(snap => {
+          if (snap && restoreSnapshotObject(snap, 'stock.json (تحديث اليوم)')) {
+            showToast(`تم تحميل مخزون اليوم تلقائيًا (${snap.rows.length} سيارة)`, '🚗');
+            return;
+          }
+          // 2) Fallback: restore last locally uploaded stock from this device
+          try {
+            const cached = localStorage.getItem(STOCK_CACHE_KEY);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              if (restoreSnapshotObject(parsed, 'آخر مخزون محفوظ على جهازك')) {
+                showToast(`تم استرجاع آخر مخزون محفوظ (${parsed.rows.length} سيارة)`, '💾');
+              }
+            }
+          } catch (e) {}
+        })
+        .catch(() => {
+          try {
+            const cached = localStorage.getItem(STOCK_CACHE_KEY);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              restoreSnapshotObject(parsed, 'آخر مخزون محفوظ على جهازك');
+            }
+          } catch (e) {}
+        });
+    })();
+  </script>
+</body>
+</html>
