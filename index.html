@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="مخزون المهندسين" />
   <meta name="theme-color" content="#ffffff" />
-  <title>مركز المخزون والبحث السريع — Arabiat Egypt (فرع المهندسين v2.1.1)</title>
+  <title>مركز المخزون والبحث السريع — Arabiat Egypt (فرع المهندسين v2.1.2)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS (XLSX) with automatic fallback CDN for reliable mobile Excel parsing -->
@@ -619,6 +619,7 @@
     };
 
     let isDemoMode = false;
+    let isSnapshotLoaded = false;
     let unifiedRecords = [];
     let finderViewMode = 'cards'; // 'cards' | 'table'
     let finderLimit = 90;
@@ -858,13 +859,14 @@
             }));
             rawSources.sap = {
               fileName: file.name,
-              rows: restored,
-              logs: [`⚡ تم تحميل لقطة اليوم الموحدة "${file.name}" (${restored.length} سيارة) بضغطة واحدة.`]
+              rows: deduplicateSnapshotRows(restored),
+              logs: [`⚡ تم تحميل لقطة اليوم الموحدة "${file.name}" (${deduplicateSnapshotRows(restored).length} سيارة) بضغطة واحدة.`]
             };
-            updateSourceBadge('sap', `✅ ${restored.length} سيارة`, true);
+            isSnapshotLoaded = true;
+            updateSourceBadge('sap', `✅ ${rawSources.sap.rows.length} سيارة`, true);
             reprocessAllSources();
             switchMainTab(1);
-            showToast(`تم تحميل لقطة اليوم (${restored.length} سيارة) بنجاح!`, '⚡');
+            showToast(`تم تحميل لقطة اليوم (${rawSources.sap.rows.length} سيارة) بنجاح!`, '⚡');
           } catch (err) {
             showToast('ملف لقطة اليوم غير صالح', '⚠️');
           }
@@ -881,8 +883,10 @@
       const reader = new FileReader();
       reader.onload = (evt) => {
         try {
-          if (isDemoMode) {
+          // Auto-clear previous auto-loaded stock.json (or demo) when uploading fresh morning Excel files
+          if (isDemoMode || (isSnapshotLoaded && sourceKey !== 'sap')) {
             isDemoMode = false;
+            isSnapshotLoaded = false;
             ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
               rawSources[k] = { fileName: null, rows: [], logs: [] };
               updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
@@ -1042,6 +1046,7 @@
        ------------------------------------------------------------------------- */
     function loadRealisticDemoData() {
       isDemoMode = true;
+      isSnapshotLoaded = false;
       document.getElementById('ref-date-input').value = '2026-12-02';
       const d = (str) => parseFlexibleDate(str).date;
 
@@ -1203,9 +1208,20 @@
     }
     var STOCK_CACHE_KEY = 'arabiat_stock_cache_v2';
 
+    // Prevents duplicate rows inside a loaded/exported snapshot while keeping real cross-file QA checks intact
+    function deduplicateSnapshotRows(rows) {
+      const seen = new Set();
+      return (rows || []).filter(r => {
+        const key = `${String(r.vin || '').toUpperCase()}|${r.sourceKey || ''}|${r.sheetName || ''}`;
+        if (!r.vin || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     function buildSlimSnapshotPayload() {
       const refDate = document.getElementById('ref-date-input').value || '2026-12-02';
-      const slimRows = unifiedRecords.map(r => ({
+      const slimRows = deduplicateSnapshotRows(unifiedRecords).map(r => ({
         sourceKey: r.sourceKey, sourceLabel: r.sourceLabel, sheetName: r.sheetName,
         brand: r.brand, modelYear: r.modelYear, modelYearNum: r.modelYearNum,
         model: r.model, trim: r.trim, modelTrim: r.modelTrim, vin: r.vin,
@@ -1224,12 +1240,13 @@
     function restoreSnapshotObject(snap, sourceTitle) {
       if (!snap || !Array.isArray(snap.rows) || !snap.rows.length) return false;
       isDemoMode = false;
+      isSnapshotLoaded = true;
       ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
         rawSources[k] = { fileName: null, rows: [], logs: [] };
         updateSourceBadge(k, k === 'sap' ? 'اختياري' : 'غير مرفوع', false);
       });
       if (snap.refDate) document.getElementById('ref-date-input').value = snap.refDate;
-      const restored = snap.rows.map(r => ({
+      const restored = deduplicateSnapshotRows(snap.rows).map(r => ({
         ...r,
         whDate: r.whDate ? parseFlexibleDate(r.whDate).date : null,
         dealerDate: r.dealerDate ? parseFlexibleDate(r.dealerDate).date : null,
@@ -1238,7 +1255,7 @@
       rawSources.sap = {
         fileName: sourceTitle || 'stock.json',
         rows: restored,
-        logs: [`⚡ تم تحميل المخزون الموحّد "${sourceTitle || 'stock.json'}" (${restored.length} سيارة) تلقائيًا.`]
+        logs: [`⚡ تم تحميل المخزون الموحّد "${sourceTitle || 'stock.json'}" (${restored.length} سيارة) تلقائيًا — وسيُمسح تلقائيًا عند رفع ملفات صباح جديد.`]
       };
       updateSourceBadge('sap', `✅ ${restored.length} سيارة`, true);
       reprocessAllSources(true);
@@ -2075,6 +2092,7 @@
 
     function confirmClearAll() {
       isDemoMode = false;
+      isSnapshotLoaded = false;
       try { localStorage.removeItem(STOCK_CACHE_KEY); } catch (e) {}
       ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
         rawSources[k] = { fileName: null, rows: [], logs: [] };
