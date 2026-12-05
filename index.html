@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="مخزون المهندسين" />
   <meta name="theme-color" content="#ffffff" />
-  <title>مركز المخزون والبحث السريع — Arabiat Egypt (فرع المهندسين v2.1.3)</title>
+  <title>مركز المخزون والبحث السريع — Arabiat Egypt (فرع المهندسين v2.1.4)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for 100% Local Client-Side Excel (.xlsx / .xls / .csv) Parsing & Export -->
@@ -70,7 +70,7 @@
               <span id="header-updated-pill" class="text-[11px] font-extrabold bg-slate-100 text-slate-500 border border-slate-200 px-2.5 py-0.5 rounded-full">🕒 آخر تحديث: جاري الفحص...</span>
             </div>
             <p class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">
-              اليومية + الأمانة لدى التجار + KGM • بحث فوري وواضح لكل الفريق
+              اليومية + الأمانة لدى التجار + KGM • بحث فوري وواضح لكل الفريق (v2.1.4)
             </p>
           </div>
         </div>
@@ -125,7 +125,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="relative flex-1 min-w-[240px]">
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base">🔍</span>
-            <input id="search-input" type="text" oninput="applyFiltersAndRender()" placeholder="ابحث بأي كلمة: رقم شاسيه، اسم عميل، اسم تاجر، اسم بائع، لون، أو ملاحظة..." class="w-full min-h-[46px] rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white pr-10 pl-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition" />
+            <input id="search-input" type="text" oninput="applyFiltersAndRender()" placeholder="ابحث بأي كلمة: رقم شاسيه، كود الفئة، اسم عميل، تاجر، بائع، موقع، لون، أو ملاحظة..." class="w-full min-h-[46px] rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white pr-10 pl-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition" />
           </div>
           <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 shrink-0">
             <button id="view-cards-btn" type="button" onclick="setViewMode('cards')" class="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black bg-white text-blue-700 shadow-xs transition">🗂️ بطاقات مريحة</button>
@@ -142,7 +142,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-extrabold text-slate-500 mb-1">2. الطراز والفئة</label>
+            <label class="block text-[11px] font-extrabold text-slate-500 mb-1">2. الطراز والفئة / الكود</label>
             <select id="f-model" onchange="onCascadingFilterChange('model')" class="w-full min-h-[42px] rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 outline-none focus:border-blue-500">
               <option value="all">كل الطرازات والفئات (0)</option>
             </select>
@@ -165,8 +165,9 @@
         <div class="flex flex-wrap items-center gap-1.5 pt-1">
           <span class="text-[11px] font-extrabold text-slate-400 ml-1">اختصارات سريعة:</span>
           <button id="chip-ready" type="button" onclick="toggleQuickChip('ready')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">✅ جاهز للبيع (حر + بدون ملاحظات)</button>
-          <button id="chip-clean" type="button" onclick="toggleQuickChip('clean')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">✨ بدون ملاحظات فقط</button>
           <button id="chip-free" type="button" onclick="toggleQuickChip('free')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🟢 متاح حر</button>
+          <button id="chip-clean" type="button" onclick="toggleQuickChip('clean')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">✨ بدون ملاحظات</button>
+          <button id="chip-notes" type="button" onclick="toggleQuickChip('notes')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">⚠️ بها ملاحظات</button>
           <button id="chip-mohandessin" type="button" onclick="toggleQuickChip('mohandessin')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🏢 فرع المهندسين فقط</button>
           <button id="chip-consignment" type="button" onclick="toggleQuickChip('consignment')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🚚 أمانة لدى التجار</button>
           <button id="chip-reserved" type="button" onclick="toggleQuickChip('reserved')" class="cursor-pointer min-h-[34px] px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🔒 المحجوز فقط</button>
@@ -206,6 +207,14 @@
         </div>
       </div>
 
+      <!-- Legacy Schema Notice (Only shows if old stock.json lacks color/location) -->
+      <div id="legacy-reexport-banner" class="hidden no-print rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div class="font-bold text-amber-950">
+          ⚠️ <strong>ملحوظة سريعة:</strong> ملف <code class="bg-amber-100 px-1 rounded">stock.json</code> الحالي على GitHub صُدِّر بنسخة قديمة؛ لإظهار جميع الألوان والمواقع والأكواد بدقة 100%، افتح <strong>«📥 رفع ملفات اليوم»</strong> وارفع ملفات الإكسل الثلاثة وصدِّر <code class="bg-amber-100 px-1 rounded">stock.json</code> جديدًا الآن.
+        </div>
+        <button type="button" onclick="switchTab(2)" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black shrink-0">📥 رفع ملفات اليوم ←</button>
+      </div>
+
       <!-- Count + Last Updated Timestamp Badge + Sort Line -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-1">
         <div class="flex flex-wrap items-center gap-2">
@@ -234,8 +243,9 @@
               <tr class="bg-slate-900 text-white">
                 <th class="p-3 font-black">الحالة</th>
                 <th class="p-3 font-black">الماركة والطراز</th>
+                <th class="p-3 font-black">الكود / الفئة</th>
                 <th class="p-3 font-black">الموديل</th>
-                <th class="p-3 font-black">اللون</th>
+                <th class="p-3 font-black">اللون / الفرش</th>
                 <th class="p-3 font-black">الموقع / التاجر</th>
                 <th class="p-3 font-black">الشاسيه (VIN)</th>
                 <th class="p-3 font-black">العمر</th>
@@ -264,7 +274,7 @@
           <div>
             <h2 class="text-base font-black text-slate-900">📥 رفع ملفات المخزون الصباحية (معالجة محلية 100% على جهازك)</h2>
             <p class="text-xs font-semibold text-slate-500 mt-0.5">
-              بمجرد رفع أول ملف إكسل جديد، تُمسح لقطة الأمس تلقائيًا لمنع أي تكرار في عدد السيارات، ويُسجَّل وقت التحديث بدقة.
+              يدعم أعمدة شركة Arabiat Egypt الفعلية (<code class="bg-slate-100 px-1 rounded">الشا سيه</code>، <code class="bg-slate-100 px-1 rounded">مكان السيارة</code>، <code class="bg-slate-100 px-1 rounded">الكود</code>، <code class="bg-slate-100 px-1 rounded">EXT COLOR / اللون</code>، <code class="bg-slate-100 px-1 rounded">الفرش</code>، <code class="bg-slate-100 px-1 rounded">ملاحظات</code>) ويمسح لقطة الأمس تلقائيًا لمنع أي تكرار.
             </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -342,15 +352,15 @@
           <div class="space-y-0.5">
             <div class="text-sm font-black">⚡ نشر مخزون اليوم لجميع البائعين في 30 ثانية</div>
             <p class="text-xs text-slate-300">
-              اضغط الزر لتنزيل ملف <code class="bg-white/15 px-1.5 py-0.5 rounded font-bold text-amber-300">stock.json</code> (يشمل تاريخ ووقت آخر تحديث تلقائيًا)، ثم ارفعه في مستودع GitHub ليفتح تلقائيًا في تطبيقات الفريق.
+              اضغط الزر لتنزيل ملف <code class="bg-white/15 px-1.5 py-0.5 rounded font-bold text-amber-300">stock.json</code> (يشمل وقت التحديث والألوان والمواقع والأكواد والملاحظات)، ثم ارفعه في مستودع GitHub.
             </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="downloadSlimSnapshot()" class="cursor-pointer min-h-[42px] px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-black shadow transition">
               ⚡ حفظ لقطة اليوم السريعة (.json)
             </button>
-            <a href="https://github.com/gmhusseinz/arabiat-inventory" target="_blank" rel="noopener noreferrer" class="min-h-[42px] px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-black flex items-center gap-1 transition">
-              ⬆️ فتح مستودع GitHub ↗
+            <a href="https://github.com/gmhusseinz/arabiat-inventory/upload/main" target="_blank" rel="noopener noreferrer" class="min-h-[42px] px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-black flex items-center gap-1 transition">
+              ⬆️ رفع مباشر على GitHub ↗
             </a>
           </div>
         </div>
@@ -413,7 +423,7 @@
 
       <!-- 4 Operational Radars Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Radar 1: Critical Aging (+90d / 2024-2025) -->
+        <!-- Radar 1 -->
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 class="text-sm font-black text-rose-800">1. رادار التقادم الحرج (+90ي / موديل سابق)</h3>
@@ -422,7 +432,7 @@
           <div id="r1-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
         </div>
 
-        <!-- Radar 2: PDI & Technical/Legal Notes -->
+        <!-- Radar 2 -->
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 class="text-sm font-black text-amber-800">2. رادار عوائق الـ PDI والملاحظات الفنية/القانونية</h3>
@@ -431,7 +441,7 @@
           <div id="r2-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
         </div>
 
-        <!-- Radar 3: Loose Link & Unassigned Reservations -->
+        <!-- Radar 3 -->
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 class="text-sm font-black text-blue-800">3. رادار الحجوزات المعلقة (LOOSE LINK &gt; 10ي / بلا عميل)</h3>
@@ -440,7 +450,7 @@
           <div id="r3-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
         </div>
 
-        <!-- Radar 4: Dealer Consignment Recall & Scorecard -->
+        <!-- Radar 4 -->
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 class="text-sm font-black text-emerald-800">4. رادار سحب الأمانة وترتيب التجار (Scorecard)</h3>
@@ -489,7 +499,7 @@
 
   <footer class="mt-auto bg-white border-t border-slate-200/80 py-3 px-4 text-center">
     <p class="text-[11px] font-bold text-slate-400">
-      Arabiat Egypt — فرع المهندسين (المعرض + جراج 1 + جراج 2) • مركز المخزون والبحث السريع (v2.1.3)
+      Arabiat Egypt — فرع المهندسين (المعرض + جراج 1 + جراج 2) • مركز المخزون والبحث السريع (v2.1.4)
     </p>
   </footer>
 
@@ -513,14 +523,21 @@
 
   <script>
     /* =========================================================================
-       ARABIAT EGYPT — INVENTORY & AGING CONTROL CENTER ENGINE (v2.1.3)
-       - Full Clean Standalone Single File
-       - Displays exact Last Updated Timestamp (🕒 آخر تحديث) for Manager & Reps
-       - Auto-clears prior stock.json snapshot on fresh Excel upload (Zero 766 dupes!)
-       - Deduplicates by VIN on import, merge, and stock.json export
+       ARABIAT EGYPT — INVENTORY & AGING CONTROL CENTER ENGINE (v2.1.4)
+       Strict QA Fixes over v2.1.3:
+        1. Full Arabiat Egypt Excel Header Compatibility:
+           - Handles spaces inside Arabic headers ("الشا سيه", "تا ريخ الحجز")
+           - Matches "مكان السيارة" (Location), "الكود / PACKAGE / الفئة" (Trim/Code),
+             "اللون" + "EXT COLOR" (Exterior Color), "الفرش" (Interior Color),
+             "ملاحظات" + "PDI", "رقم الكارتة / كارتة / S.O", and "BLOCK".
+        2. 100% Backward Compatibility with older stock.json schemas:
+           - Normalizes availability/status/avail (fixes "متاح حر = 0" bug!)
+           - Normalizes ageDays/age/companyAge/stayDays (fixes "undefinedي" bug!)
+           - Normalizes color/extColor/colorAr, location/loc/place/branch, trim/code.
+        3. Exact Last Updated Timestamp (🕒 آخر تحديث) + Zero Duplication Guard.
        ========================================================================= */
 
-    const STOCK_CACHE_KEY = 'arabiat_inventory_cache_v2_1_3';
+    const STOCK_CACHE_KEY = 'arabiat_inventory_cache_v2_1_4';
     const PAGE_SIZE = 90;
 
     let rawSources = { daily: null, consignment: null, kgm: null, sap: null };
@@ -532,11 +549,11 @@
     let filteredRecords = [];
     let visibleLimit = PAGE_SIZE;
     let viewMode = 'cards';
-    let quickChips = { ready: false, clean: false, free: false, mohandessin: false, consignment: false, reserved: false };
+    let quickChips = { ready: false, free: false, clean: false, notes: false, mohandessin: false, consignment: false, reserved: false };
     let toastTimer = null;
 
     /* -------------------------------------------------------------------------
-       1. UTILITIES: ARABIC NORMALIZATION, TIMESTAMPS, MOHANDESSIN DETECTION
+       1. UTILITIES: ARABIC NORMALIZATION, SPACE-INSENSITIVE MATCHING, DATES
        ------------------------------------------------------------------------- */
     function escapeHtml(str) {
       return String(str === null || str === undefined ? '' : str)
@@ -550,7 +567,21 @@
     function normAr(str) {
       return toAsciiDigits(str || '')
         .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-        .replace(/\s+/g, ' ').trim().toLowerCase();
+        .replace(/[ـ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    /**
+     * Space-stripped Arabic normalizer:
+     * Matches "الشا سيه" == "الشاسيه" and "تا ريخ الحجز" == "تاريخ الحجز"!
+     */
+    function compactAr(str) {
+      return normAr(str).replace(/[\s_\-\/]+/g, '');
+    }
+
+    function cleanCellText(val) {
+      if (val === null || val === undefined) return '';
+      const s = String(val).replace(/\s+/g, ' ').trim();
+      return (s === 'undefined' || s === 'null') ? '' : s;
     }
 
     function formatDateShort(dt) {
@@ -622,21 +653,22 @@
 
     function normalizeBrand(rawBrand, rawModel, sheetName) {
       const text = normAr((rawBrand || '') + ' ' + (rawModel || '') + ' ' + (sheetName || ''));
-      if (text.includes('audi') || text.includes('اودي') || text.includes('أودي')) return 'AUDI';
+      if (text.includes('audi') || text.includes('اودي')) return 'AUDI';
       if (text.includes('volkswagen') || text.includes('فولكس') || text.includes('vw') || text.includes('tiguan') || text.includes('tayron') || text.includes('golf') || text.includes('t-roc') || text.includes('troc')) return 'VW';
       if (text.includes('skoda') || text.includes('سكودا') || text.includes('kodiaq') || text.includes('octavia') || text.includes('superb')) return 'SKODA';
       if (text.includes('cupra') || text.includes('كوبرا') || text.includes('formentor') || text.includes('terramar') || text.includes('leon')) return 'CUPRA';
-      if (text.includes('seat') || text.includes('سيات') || text.includes('ibiza') || text.includes('ateca') || text.includes('arona')) return 'SEAT';
-      if (text.includes('citroen') || text.includes('سيتروين') || text.includes('c5') || text.includes('c4')) return 'CITROEN';
+      if (text.includes('seat') || text.includes('سيات') || text.includes('ibiza') || text.includes('ateca') || text.includes('arona') || text.includes('tarraco')) return 'SEAT';
+      if (text.includes('citroen') || text.includes('سيتروين') || text.includes('ستروين') || text.includes('c5') || text.includes('c4') || text.includes('اليزيه')) return 'CITROEN';
       if (text.includes('jetour') || text.includes('جيتور') || text.includes('dashing') || text.includes('t2') || text.includes('x70')) return 'JETOUR';
-      if (text.includes('kgm') || text.includes('torres') || text.includes('actyon') || text.includes('توريس') || text.includes('سانج')) return 'KGM';
-      const cleaned = String(rawBrand || sheetName || 'أخرى').trim().toUpperCase();
+      if (text.includes('kgm') || text.includes('torres') || text.includes('actyon') || text.includes('توريس') || text.includes('تيفولي') || text.includes('tivoli') || text.includes('سانج')) return 'KGM';
+      if (text.includes('kia') || text.includes('كيا') || text.includes('سبورتاج')) return 'KIA';
+      const cleaned = cleanCellText(rawBrand || sheetName || 'أخرى').toUpperCase();
       return cleaned || 'أخرى';
     }
 
     /**
      * Exact Mohandessin Branch Locator (المعرض + جراج 1 + جراج 2)
-     * Explicitly guards against false matches like معرض اسكندرية / معرض زايد / معرض التجمع
+     * Explicitly prevents false matches like معرض اسكندرية / معرض زايد / فرع المعادي
      */
     function detectMohandessinSubLoc(locationText) {
       const n = normAr(locationText);
@@ -644,7 +676,7 @@
       if (n.includes('جراج 1') || n.includes('جراج1') || n.includes('garage 1') || n.includes('garage1')) return 'جراج 1';
       if (n.includes('جراج 2') || n.includes('جراج2') || n.includes('garage 2') || n.includes('garage2')) return 'جراج 2';
 
-      const otherBranches = ['زايد', 'اكتوبر', 'اسكندريه', 'التجمع', 'عباس', 'طيبه', 'مدينه نصر', 'العبور', 'ابورواش', 'رواش', 'المعادي', 'قطاميه', 'مخزن', 'ورشه'];
+      const otherBranches = ['زايد', 'اكتوبر', 'اسكندريه', 'التجمع', 'عباس', 'طيبه', 'مدينه نصر', 'م.نصر', 'العبور', 'ابورواش', 'ابو رواش', 'رواش', 'rawash', 'المعادي', 'معادي', 'قطاميه', 'الطيران', 'مخزن', 'ورشه'];
       if (n.includes('المهندسين') || n.includes('مهندسين')) return 'المعرض';
       if (n === 'المعرض' || n === 'معرض' || n === 'صاله' || n === 'الصاله') return 'المعرض';
       if (n.includes('المعرض') && !otherBranches.some(b => n.includes(b))) return 'المعرض';
@@ -652,7 +684,7 @@
     }
 
     function looksLikeDateText(val) {
-      const s = String(val || '').trim();
+      const s = cleanCellText(val);
       if (!s) return false;
       return /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(s) ||
         /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(toAsciiDigits(s)) ||
@@ -662,28 +694,27 @@
     function parseExcelDate(val) {
       if (val === null || val === undefined || val === '') return null;
       if (val instanceof Date && !isNaN(val.getTime())) {
-        return val.getFullYear() >= 2020 ? val : null;
+        return val.getFullYear() >= 2018 ? val : null;
       }
       if (typeof val === 'number' && val > 40000 && val < 60000) {
         const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
-        return (!isNaN(dt.getTime()) && dt.getFullYear() >= 2020) ? dt : null;
+        return (!isNaN(dt.getTime()) && dt.getFullYear() >= 2018) ? dt : null;
       }
       const s = toAsciiDigits(String(val)).trim();
       const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
       if (iso) {
         const y = parseInt(iso[1], 10);
-        if (y < 2020) return null;
-        return new Date(y, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+        return y >= 2018 ? new Date(y, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10)) : null;
       }
       const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (dmy) {
         let d = parseInt(dmy[1], 10), m = parseInt(dmy[2], 10), y = parseInt(dmy[3], 10);
-        if (y < 2020) return null;
+        if (y < 2018) return null;
         if (m > 12) { const t = d; d = m; m = t; }
         return new Date(y, m - 1, d);
       }
       const parsed = new Date(s);
-      if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 2020) return parsed;
+      if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 2018) return parsed;
       return null;
     }
 
@@ -692,37 +723,43 @@
       return Math.max(0, Math.floor((newerDate.getTime() - olderDate.getTime()) / 86400000));
     }
 
+    function parseOptionalInt(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number' && !isNaN(val) && val >= 0 && val < 4000) return Math.round(val);
+      const cleaned = toAsciiDigits(String(val)).replace(/[^\d]/g, '');
+      if (!cleaned) return null;
+      const n = parseInt(cleaned, 10);
+      return (!isNaN(n) && n >= 0 && n < 4000) ? n : null;
+    }
+
     /* -------------------------------------------------------------------------
-       2. SMART EXCEL PARSERS (اليومية + الأمانة + KGM + SAP / JSON)
+       2. SMART EXCEL PARSERS (Exact Arabiat Egypt Sheets: اليومية + الأمانة + KGM + SAP)
        ------------------------------------------------------------------------- */
     function findHeaderRowIndex(rows) {
       for (let r = 0; r < Math.min(12, rows.length); r++) {
-        const joined = (rows[r] || []).map(c => normAr(c)).join(' | ');
-        if (
-          (joined.includes('شاسيه') || joined.includes('vin') || joined.includes('chassis')) &&
-          (joined.includes('طراز') || joined.includes('موديل') || joined.includes('سيار') || joined.includes('لون') || joined.includes('براند') || joined.includes('تاجر'))
-        ) {
-          return r;
-        }
+        const joinedCompact = (rows[r] || []).map(c => compactAr(c)).join('|');
+        const hasVin = joinedCompact.includes('شاسيه') || joinedCompact.includes('vin') || joinedCompact.includes('chassis');
+        const hasCarInfo = joinedCompact.includes('طراز') || joinedCompact.includes('موديل') || joinedCompact.includes('سيار') || joinedCompact.includes('لون') || joinedCompact.includes('براند') || joinedCompact.includes('تاجر') || joinedCompact.includes('الكود');
+        if (hasVin && hasCarInfo) return r;
       }
       return 0;
     }
 
     function findColIdx(headers, keywords, excludeWords = []) {
-      const normed = headers.map(h => normAr(h));
-      const excl = excludeWords.map(w => normAr(w));
+      const compacted = headers.map(h => compactAr(h));
+      const excl = excludeWords.map(w => compactAr(w));
       const ok = idx => {
-        const h = normed[idx];
+        const h = compacted[idx];
         if (!h) return false;
         return !excl.some(e => e && h.includes(e));
       };
       for (const kw of keywords) {
-        const k = normAr(kw);
-        for (let i = 0; i < normed.length; i++) if (ok(i) && normed[i] === k) return i;
+        const k = compactAr(kw);
+        for (let i = 0; i < compacted.length; i++) if (ok(i) && compacted[i] === k) return i;
       }
       for (const kw of keywords) {
-        const k = normAr(kw);
-        for (let i = 0; i < normed.length; i++) if (ok(i) && normed[i].includes(k)) return i;
+        const k = compactAr(kw);
+        for (let i = 0; i < compacted.length; i++) if (ok(i) && compacted[i].includes(k)) return i;
       }
       return -1;
     }
@@ -743,77 +780,111 @@
         const hIdx = findHeaderRowIndex(matrix);
         const headers = matrix[hIdx] || [];
 
+        const cQty      = findColIdx(headers, ['الكمية', 'كمية', 'العدد', 'qty']);
         const cBrand    = findColIdx(headers, ['براند', 'الماركة', 'الماركه', 'brand', 'make']);
-        const cModel    = findColIdx(headers, ['طراز السيارة', 'الطراز والفئة', 'الطراز', 'الفئة', 'نوع السيارة', 'model', 'car', 'description'], ['سنة', 'سنه']);
-        const cYear     = findColIdx(headers, ['سنة الموديل', 'سنه الموديل', 'موديل', 'الموديل', 'year'], ['طراز']);
-        const cVin      = findColIdx(headers, ['الشاسيه', 'رقم الشاسيه', 'شاسيه', 'vin', 'chassis']);
-        const cColor    = findColIdx(headers, ['اللون الخارجي', 'اللون', 'ext color', 'color'], ['داخلي', 'interior']);
-        const cLoc      = findColIdx(headers, ['الموقع', 'المكان', 'الفرع', 'المخزن', 'location', 'branch', 'showroom']);
-        const cDealer   = findColIdx(headers, ['اسم التاجر', 'التاجر', 'المعرض التاجر', 'dealer'], ['تاريخ', 'مده', 'مدة']);
-        const cDealerDt = findColIdx(headers, ['تاريخ استلام التاجر', 'تاريخ التسليم للتاجر', 'تاريخ الأمانة', 'تاريخ الامانة', 'تاريخ الخروج']);
+        const cModel    = findColIdx(headers, ['طراز السيارة', 'الطراز والفئة', 'الطراز', 'نوع السيارة', 'model', 'car', 'description'], ['سنة', 'سنه']);
+        const cCode     = findColIdx(headers, ['الكود', 'كود', 'الفئة', 'الفئه', 'package', 'trim', 'code', 'grade', 'variant'], ['اللون', 'color']);
+        const cYear     = findColIdx(headers, ['سنة الموديل', 'سنه الموديل', 'موديل', 'الموديل', 'السنة', 'year'], ['طراز']);
+        const cVin      = findColIdx(headers, ['الشاسيه', 'الشا سيه', 'رقم الشاسيه', 'شاسيه', 'vin', 'chassis']);
+        const cColorAr  = findColIdx(headers, ['اللون الخارجي', 'اللون', 'لون خارجي', 'لون السيارة'], ['داخلي', 'فرش', 'interior']);
+        const cExtColor = findColIdx(headers, ['ext color', 'exterior color', 'extcolor', 'color'], ['داخلي', 'فرش', 'interior', 'اللون']);
+        const cInterior = findColIdx(headers, ['الفرش', 'لون الفرش', 'اللون الداخلي', 'int color', 'interior', 'upholstery']);
+        const cLoc      = findColIdx(headers, ['مكان السيارة', 'المكان', 'مكان', 'الموقع', 'موقع', 'الفرع', 'المخزن', 'location', 'branch', 'showroom', 'warehouse'], ['تاجر']);
+        const cDealer   = findColIdx(headers, ['اسم التاجر', 'التاجر', 'المعرض التاجر', 'الموزع', 'dealer', 'trader'], ['تاريخ', 'مده', 'مدة', 'ايام']);
+        const cDealerDt = findColIdx(headers, ['تاريخ استلام التاجر', 'تاريخ التسليم للتاجر', 'تاريخ التسليم', 'تاريخ الأمانة', 'تاريخ الامانة', 'تاريخ الخروج']);
         const cRecvDt   = findColIdx(headers, ['تاريخ الاستلام', 'تاريخ الوصول', 'تاريخ الشراء', 'تاريخ الدخول'], ['تاجر', 'حجز']);
-        const cAge      = findColIdx(headers, ['مدة البقاء بالايام', 'مدة البقاء', 'ايام البقاء', 'العمر', 'aging', 'days']);
+        const cAge      = findColIdx(headers, ['مدة البقاء في المخزون بالايام', 'مدة البقاء بالايام', 'مدة البقاء', 'ايام البقاء', 'العمر', 'aging', 'days'], ['تاجر', 'حجز']);
+        const cDealerAge = findColIdx(headers, ['مدة البقاء لدى التاجر', 'مدة التاجر', 'ايام التاجر', 'dealer days']);
         const cStatus   = findColIdx(headers, ['الحالة', 'حالة السيارة', 'الموقف', 'status', 'حالة الحجز']);
         const cSalesRep = findColIdx(headers, ['اسم البائع', 'البائع', 'المندوب', 'sales rep', 'salesman']);
         const cCustomer = findColIdx(headers, ['اسم العميل', 'العميل', 'customer', 'client']);
-        const cPay      = findColIdx(headers, ['طريقة الدفع', 'الدفع', 'البنك', 'payment']);
-        const cSO       = findColIdx(headers, ['sales order', 's.o', 'so', 'أمر البيع', 'امر البيع', 'رقم الحجز', 'link']);
-        const cResDt    = findColIdx(headers, ['تاريخ الحجز', 'تاريخ التخصيص', 'reservation date']);
-        const cNotes    = findColIdx(headers, ['ملاحظات', 'الملاحظات', 'ملاحظة', 'notes', 'remarks', 'pdi']);
+        const cPay      = findColIdx(headers, ['طريقة السداد', 'طريقة الدفع', 'السداد', 'الدفع', 'البنك', 'payment']);
+        const cSO       = findColIdx(headers, ['sales order', 's.o', 'so', 'رقم الكارتة', 'كارتة', 'كارته', 'أمر البيع', 'امر البيع', 'رقم الحجز', 'link']);
+        const cResDt    = findColIdx(headers, ['تاريخ الحجز', 'تا ريخ الحجز', 'تاريخ التخصيص', 'reservation date']);
+        const cPdi      = findColIdx(headers, ['pdi', 'حالة pdi']);
+        const cNotes    = findColIdx(headers, ['ملاحظات', 'الملاحظات', 'ملاحظة', 'notes', 'remarks']);
 
         if (cVin === -1 && cModel === -1) return;
 
         let sheetAdded = 0;
         for (let r = hIdx + 1; r < matrix.length; r++) {
           const row = matrix[r] || [];
-          const vinRaw = cVin !== -1 ? String(row[cVin] || '').trim().toUpperCase() : '';
-          const modelRaw = cModel !== -1 ? String(row[cModel] || '').trim() : '';
+          const vinRaw = cVin !== -1 ? cleanCellText(row[cVin]).toUpperCase() : '';
+          let modelRaw = cModel !== -1 ? cleanCellText(row[cModel]) : '';
+          let trimCode = cCode !== -1 ? cleanCellText(row[cCode]) : '';
+          const qtyRaw = cQty !== -1 ? parseOptionalInt(row[cQty]) : null;
+
+          // Skip empty rows, zero-stock placeholder headers, and subtotal rows
           if (!vinRaw && !modelRaw) continue;
-          const rowJoined = normAr(vinRaw + ' ' + modelRaw);
+          if (!vinRaw && qtyRaw === 0) continue;
+          const rowJoined = normAr(vinRaw + ' ' + modelRaw + ' ' + trimCode);
           if (rowJoined.includes('اجمالي') || rowJoined.includes('total') || rowJoined.includes('المجموع')) continue;
-          if (vinRaw && vinRaw.length < 5 && !modelRaw) continue;
+          if (!vinRaw && qtyRaw !== null && qtyRaw > 1) continue;
 
-          const brand = normalizeBrand(cBrand !== -1 ? row[cBrand] : '', modelRaw, sourceKey === 'kgm' ? 'KGM' : sheetName);
-          let yearVal = cYear !== -1 ? toAsciiDigits(String(row[cYear] || '')).trim() : '';
-          const ym = yearVal.match(/(202\d)/);
-          yearVal = ym ? ym[1] : (modelRaw.match(/(202\d)/) ? modelRaw.match(/(202\d)/)[1] : '2026');
+          // Smart year vs model swap check (some sheets put model name in موديل)
+          let yearCell = cYear !== -1 ? toAsciiDigits(cleanCellText(row[cYear])) : '';
+          let yearVal = '';
+          const ym = yearCell.match(/(201\d|202\d)/);
+          if (ym) {
+            yearVal = ym[1];
+          } else {
+            if (!modelRaw && yearCell) modelRaw = yearCell;
+            const ym2 = (modelRaw + ' ' + trimCode).match(/(201\d|202\d)/);
+            yearVal = ym2 ? ym2[1] : '—';
+          }
 
-          const color = cColor !== -1 ? String(row[cColor] || '').trim() : '';
-          let location = cLoc !== -1 ? String(row[cLoc] || '').trim() : '';
-          let dealerName = cDealer !== -1 ? String(row[cDealer] || '').trim() : '';
+          if (looksLikeDateText(trimCode)) trimCode = '';
+          const brand = normalizeBrand(cBrand !== -1 ? row[cBrand] : '', modelRaw + ' ' + trimCode, sourceKey === 'kgm' ? 'KGM' : sheetName);
+
+          // Exterior Color: combine Arabic اللون + English EXT COLOR cleanly
+          const colAr = cColorAr !== -1 ? cleanCellText(row[cColorAr]) : '';
+          const colEn = cExtColor !== -1 ? cleanCellText(row[cExtColor]) : '';
+          let color = '';
+          if (colAr && colEn && normAr(colAr) !== normAr(colEn)) color = `${colAr} (${colEn})`;
+          else color = colAr || colEn || '';
+          if (looksLikeDateText(color)) color = '';
+
+          const interior = cInterior !== -1 ? cleanCellText(row[cInterior]) : '';
+          let location = cLoc !== -1 ? cleanCellText(row[cLoc]) : '';
+          if (looksLikeDateText(location)) location = '';
+
+          let dealerName = cDealer !== -1 ? cleanCellText(row[cDealer]) : '';
           if (looksLikeDateText(dealerName)) dealerName = '';
 
-          let notes = cNotes !== -1 ? String(row[cNotes] || '').trim() : '';
+          let notes = cNotes !== -1 ? cleanCellText(row[cNotes]) : '';
           if (looksLikeDateText(notes)) notes = '';
+          const pdiVal = cPdi !== -1 ? cleanCellText(row[cPdi]) : '';
+          if (pdiVal && normAr(pdiVal) !== 'ok' && normAr(pdiVal) !== 'سليم' && normAr(pdiVal) !== 'done') {
+            notes = notes ? `${notes} | PDI: ${pdiVal}` : `PDI: ${pdiVal}`;
+          }
 
           const recvDt = cRecvDt !== -1 ? parseExcelDate(row[cRecvDt]) : null;
           const dealerDt = cDealerDt !== -1 ? parseExcelDate(row[cDealerDt]) : null;
           const resDt = cResDt !== -1 ? parseExcelDate(row[cResDt]) : null;
 
-          let ageDays = null;
-          if (cAge !== -1 && row[cAge] !== '' && row[cAge] !== null) {
-            const parsedAge = parseInt(toAsciiDigits(String(row[cAge])).replace(/[^\d]/g, ''), 10);
-            if (!isNaN(parsedAge) && parsedAge >= 0 && parsedAge < 3000) ageDays = parsedAge;
-          }
+          let ageDays = cAge !== -1 ? parseOptionalInt(row[cAge]) : null;
           if (ageDays === null && recvDt) ageDays = daysDiff(recvDt, refDateVal);
 
-          const dealerDays = dealerDt ? daysDiff(dealerDt, refDateVal) : null;
+          let dealerDays = cDealerAge !== -1 ? parseOptionalInt(row[cDealerAge]) : null;
+          if (dealerDays === null && dealerDt) dealerDays = daysDiff(dealerDt, refDateVal);
+
           const resDays = resDt ? daysDiff(resDt, refDateVal) : null;
 
-          const salesRep = cSalesRep !== -1 ? String(row[cSalesRep] || '').trim() : '';
-          const customerName = cCustomer !== -1 ? String(row[cCustomer] || '').trim() : '';
-          const paymentType = cPay !== -1 ? String(row[cPay] || '').trim() : '';
-          const salesOrder = cSO !== -1 ? String(row[cSO] || '').trim() : '';
-          const statusRaw = cStatus !== -1 ? String(row[cStatus] || '').trim() : '';
+          const salesRep = cSalesRep !== -1 ? cleanCellText(row[cSalesRep]) : '';
+          const customerName = cCustomer !== -1 ? cleanCellText(row[cCustomer]) : '';
+          const paymentType = cPay !== -1 ? cleanCellText(row[cPay]) : '';
+          const salesOrder = cSO !== -1 ? cleanCellText(row[cSO]) : '';
+          const statusRaw = cStatus !== -1 ? cleanCellText(row[cStatus]) : '';
 
           let availability = 'متاح حر';
-          const statusNorm = normAr(statusRaw + ' ' + salesOrder);
-          if (sourceKey === 'consignment' || dealerName) {
+          const statusNorm = normAr(statusRaw + ' ' + salesOrder + ' ' + salesRep);
+          if (sourceKey === 'consignment' || Boolean(dealerName)) {
             availability = 'أمانة لدى التجار';
             if (!location) location = dealerName ? ('أمانة: ' + dealerName) : 'أمانة لدى التجار';
           } else if (
             statusNorm.includes('محجوز') || statusNorm.includes('حجز') ||
-            statusNorm.includes('loose') || statusNorm.includes('مخصص') ||
+            statusNorm.includes('loose') || statusNorm.includes('block') ||
+            statusNorm.includes('مخصص') ||
             Boolean(customerName) || Boolean(salesOrder) || Boolean(salesRep)
           ) {
             availability = 'محجوز';
@@ -822,17 +893,19 @@
           parsedRows.push({
             source: sourceKey === 'daily' ? 'اليومية' : sourceKey === 'consignment' ? 'الأمانة' : sourceKey === 'kgm' ? 'KGM' : 'SAP',
             brand,
-            model: modelRaw || (brand + ' ' + yearVal),
+            model: modelRaw || (brand + (yearVal !== '—' ? (' ' + yearVal) : '')),
+            trimCode,
             year: yearVal,
             vin: vinRaw,
             color: color || 'غير محدد',
+            interior,
             location: location || 'غير محدد',
             dealerName,
             availability,
             statusRaw,
-            ageDays: ageDays !== null ? ageDays : 0,
-            dealerDays: dealerDays !== null ? dealerDays : 0,
-            resDays: resDays !== null ? resDays : 0,
+            ageDays,
+            dealerDays,
+            resDays,
             salesRep,
             customerName,
             paymentType,
@@ -850,14 +923,106 @@
       return { parsedRows, logs };
     }
 
-    /**
-     * Prevents any duplicate cars (by VIN) during merge or stock.json load/export
-     */
+    /* -------------------------------------------------------------------------
+       3. UNIVERSAL RECORD NORMALIZER (100% Backward Compatible with Old stock.json)
+       ------------------------------------------------------------------------- */
+    function normalizeAvailabilityValue(r) {
+      const rawAvail = normAr(r.availability || r.avail || r.state || r.status || r.statusLabel || r.statusRaw || '');
+      const dealer = cleanCellText(r.dealerName || r.dealer || r.trader || r.consignee);
+      const cust = cleanCellText(r.customerName || r.customer || r.client);
+      const rep = cleanCellText(r.salesRep || r.salesman || r.rep);
+      const so = cleanCellText(r.salesOrder || r.so || r.soStatus || r.karta);
+      const src = normAr(r.source || r.src || '');
+
+      if (rawAvail === 'free' || rawAvail === 'available' || rawAvail.includes('متاح') || rawAvail.includes('حر')) return 'متاح حر';
+      if (rawAvail === 'consignment' || rawAvail.includes('امانه') || rawAvail.includes('تاجر') || rawAvail.includes('تجار')) return 'أمانة لدى التجار';
+      if (rawAvail === 'reserved' || rawAvail === 'booked' || rawAvail === 'blocked' || rawAvail.includes('محجوز') || rawAvail.includes('حجز') || rawAvail.includes('block') || rawAvail.includes('loose')) return 'محجوز';
+
+      // Fallback inference when old stock.json uses different/missing availability key
+      if (src.includes('امانه') || src.includes('consign') || Boolean(dealer)) return 'أمانة لدى التجار';
+      if (Boolean(cust) || Boolean(rep) || Boolean(so)) return 'محجوز';
+      return 'متاح حر';
+    }
+
+    function normalizeRecordShape(raw) {
+      const r = raw || {};
+      const model = cleanCellText(r.model || r.carModel || r.car || r.modelName || r.description);
+      const trimCode = cleanCellText(r.trimCode || r.trim || r.code || r.variant || r.category || r.grade || r.pack || r.package || r.carCode);
+      const brand = normalizeBrand(r.brand || r.make || r.mark, model + ' ' + trimCode, r.source || '');
+
+      let year = cleanCellText(r.year || r.modelYear || r.yr || r.modYear);
+      if (!year || year === '—') {
+        const ym = (model + ' ' + trimCode).match(/(201\d|202\d)/);
+        year = ym ? ym[1] : '—';
+      }
+
+      const cMain = cleanCellText(r.color || r.colorAr || r.exteriorColor || r.colour);
+      const cExt = cleanCellText(r.extColor || r.ext_color || r.colorEn);
+      let color = '';
+      if (cMain && cExt && normAr(cMain) !== normAr(cExt)) color = `${cMain} (${cExt})`;
+      else color = cMain || cExt || '';
+
+      const interior = cleanCellText(r.interior || r.intColor || r.trimColor || r.upholstery || r.farsh);
+      const dealerName = cleanCellText(r.dealerName || r.dealer || r.trader || r.consignee);
+      const location = cleanCellText(r.location || r.loc || r.place || r.branch || r.warehouse || r.site || r.showroom || r.carLocation || (dealerName ? ('أمانة: ' + dealerName) : ''));
+
+      const ageCandidate = r.ageDays !== undefined ? r.ageDays
+        : r.age !== undefined ? r.age
+        : r.companyAge !== undefined ? r.companyAge
+        : r.stayDays !== undefined ? r.stayDays
+        : r.agingDays !== undefined ? r.agingDays
+        : r.days !== undefined ? r.days
+        : r.daysInStock;
+      const ageDays = parseOptionalInt(ageCandidate);
+
+      const dealerDays = parseOptionalInt(r.dealerDays !== undefined ? r.dealerDays : r.traderDays);
+      const resDays = parseOptionalInt(r.resDays !== undefined ? r.resDays : r.reservationDays);
+
+      const salesRep = cleanCellText(r.salesRep || r.salesman || r.rep);
+      const customerName = cleanCellText(r.customerName || r.customer || r.client);
+      const paymentType = cleanCellText(r.paymentType || r.payment || r.bank);
+      const salesOrder = cleanCellText(r.salesOrder || r.so || r.soStatus || r.karta);
+      const statusRaw = cleanCellText(r.statusRaw || r.status);
+      const notes = cleanCellText(r.notes || r.note || r.remarks || r.pdiNotes || r.comment);
+      const vin = cleanCellText(r.vin || r.chassis || r.vinNo).toUpperCase();
+      const source = cleanCellText(r.source || r.src) || 'اليومية';
+
+      const availability = normalizeAvailabilityValue({
+        availability: r.availability, avail: r.avail, state: r.state,
+        status: r.status, statusLabel: r.statusLabel, statusRaw,
+        dealerName, customerName, salesRep, salesOrder, source
+      });
+
+      return {
+        source,
+        brand,
+        model: model || brand,
+        trimCode,
+        year,
+        vin,
+        color: color || 'غير محدد',
+        interior,
+        location: location || 'غير محدد',
+        dealerName,
+        availability,
+        statusRaw,
+        ageDays,
+        dealerDays,
+        resDays,
+        salesRep,
+        customerName,
+        paymentType,
+        salesOrder,
+        notes
+      };
+    }
+
     function deduplicateSnapshotRows(rows) {
       const seenVins = new Map();
       const result = [];
-      (rows || []).forEach(r => {
-        const vinKey = String(r.vin || '').trim().toUpperCase();
+      (rows || []).forEach(rawItem => {
+        const r = normalizeRecordShape(rawItem);
+        const vinKey = r.vin;
         if (!vinKey || vinKey.length < 6) {
           result.push(r);
           return;
@@ -865,10 +1030,28 @@
         if (seenVins.has(vinKey)) {
           const prevIdx = seenVins.get(vinKey);
           const prev = result[prevIdx];
-          // Prefer consignment info or richer notes/customer details if merging duplicate VIN
-          const prevScore = (prev.customerName ? 2 : 0) + (prev.notes ? 1 : 0) + (prev.dealerName ? 2 : 0) + (prev.ageDays > 0 ? 1 : 0);
-          const curScore = (r.customerName ? 2 : 0) + (r.notes ? 1 : 0) + (r.dealerName ? 2 : 0) + (r.ageDays > 0 ? 1 : 0);
-          if (curScore >= prevScore) result[prevIdx] = { ...prev, ...r };
+          // Merge richer fields from both records instead of losing location/color/notes
+          result[prevIdx] = {
+            ...prev,
+            ...r,
+            model: (r.model && r.model.length >= (prev.model || '').length) ? r.model : prev.model,
+            trimCode: r.trimCode || prev.trimCode,
+            year: (r.year && r.year !== '—') ? r.year : prev.year,
+            color: (r.color && r.color !== 'غير محدد') ? r.color : prev.color,
+            interior: r.interior || prev.interior,
+            location: (r.location && r.location !== 'غير محدد') ? r.location : prev.location,
+            dealerName: r.dealerName || prev.dealerName,
+            ageDays: r.ageDays !== null ? r.ageDays : prev.ageDays,
+            dealerDays: r.dealerDays !== null ? r.dealerDays : prev.dealerDays,
+            resDays: r.resDays !== null ? r.resDays : prev.resDays,
+            salesRep: r.salesRep || prev.salesRep,
+            customerName: r.customerName || prev.customerName,
+            salesOrder: r.salesOrder || prev.salesOrder,
+            notes: r.notes || prev.notes,
+            availability: (r.availability === 'أمانة لدى التجار' || prev.availability === 'أمانة لدى التجار')
+              ? 'أمانة لدى التجار'
+              : (r.availability === 'محجوز' || prev.availability === 'محجوز') ? 'محجوز' : 'متاح حر'
+          };
         } else {
           seenVins.set(vinKey, result.length);
           result.push(r);
@@ -880,24 +1063,28 @@
     function enrichRecord(r) {
       const mohSub = detectMohandessinSubLoc(r.location);
       const isMohandessin = Boolean(mohSub);
-      const notesClean = String(r.notes || '').trim();
+      const notesClean = cleanCellText(r.notes);
       const notesNorm = normAr(notesClean);
-      const hasNotes = notesClean.length > 0 && notesNorm !== '-' && notesNorm !== 'لا يوجد' && notesNorm !== 'سليم' && notesNorm !== 'سليمه';
-      const isLegal = notesNorm.includes('عقد مسجل') || notesNorm.includes('ترخيص') || notesNorm.includes('اقرار') || notesNorm.includes('إقرار');
-      const age = Number(r.ageDays) || 0;
+      const hasNotes = notesClean.length > 0 && notesNorm !== '-' && notesNorm !== '—' && notesNorm !== 'لا يوجد' && notesNorm !== 'سليم' && notesNorm !== 'سليمه' && notesNorm !== 'ok';
+      const isLegal = notesNorm.includes('عقد مسجل') || notesNorm.includes('ترخيص') || notesNorm.includes('اقرار');
+      const age = r.ageDays !== null ? r.ageDays : 0;
       const yrNum = parseInt(toAsciiDigits(r.year), 10) || 2026;
 
       let tier = 'green';
-      if (age > 90 || yrNum <= 2025) tier = 'red';
+      if (age > 90 || (yrNum >= 2018 && yrNum <= 2025)) tier = 'red';
       else if (age >= 61) tier = 'orange';
       else if (age >= 31) tier = 'yellow';
 
       const soNorm = normAr(r.salesOrder + ' ' + r.statusRaw);
       const isLooseLink = soNorm.includes('loose') || (r.availability === 'محجوز' && !r.salesOrder && (r.resDays || 0) > 10);
       const isUnassignedHold = (r.availability === 'محجوز' && !r.customerName && Boolean(r.salesRep || r.salesOrder));
+      const fullModelLabel = r.trimCode && !normAr(r.model).includes(normAr(r.trimCode))
+        ? `${r.model} — ${r.trimCode}`
+        : r.model;
 
       return {
         ...r,
+        fullModelLabel,
         mohSub,
         isMohandessin,
         hasNotes,
@@ -909,7 +1096,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       3. FILE UPLOAD & SNAPSHOT RESTORATION (Zero Duplication Guard v2.1.3)
+       4. FILE UPLOAD & SNAPSHOT RESTORATION (Zero Duplication Guard)
        ------------------------------------------------------------------------- */
     function updateSourceBadge(sourceKey, text, isDone) {
       const el = document.getElementById('badge-src-' + sourceKey);
@@ -925,7 +1112,6 @@
       if (!file) return;
       const lowerName = file.name.toLowerCase();
 
-      // Case A: Uploading stock.json directly
       if (lowerName.endsWith('.json')) {
         const reader = new FileReader();
         reader.onload = e => {
@@ -960,8 +1146,7 @@
         return;
       }
 
-      // Case B: Uploading fresh Excel (.xlsx / .xls / .csv)
-      // CRITICAL FIX (v2.1.2+): Auto-clear prior stock.json snapshot so cars NEVER double (383 × 2 = 766)
+      // Auto-clear prior stock.json snapshot or demo before adding fresh morning Excel files
       if (isSnapshotLoaded || isDemoMode) {
         ['daily', 'consignment', 'kgm', 'sap'].forEach(k => {
           rawSources[k] = null;
@@ -1011,6 +1196,11 @@
       updateLastUpdatedBadges();
       document.getElementById('badge-files-nav').classList.toggle('hidden', hasData);
 
+      // Show helpful notice ONLY if loaded legacy stock.json is missing colors & locations on >80% of cars
+      const missingMetaCount = unifiedRecords.filter(r => r.color === 'غير محدد' && r.location === 'غير محدد').length;
+      const showLegacyNotice = hasData && isSnapshotLoaded && (missingMetaCount / unifiedRecords.length) > 0.8;
+      document.getElementById('legacy-reexport-banner').classList.toggle('hidden', !showLegacyNotice);
+
       const logEl = document.getElementById('import-logs-list');
       if (allLogs.length) {
         logEl.innerHTML = allLogs.map(l => `<li>${escapeHtml(l)}</li>`).join('') +
@@ -1032,13 +1222,16 @@
     }
 
     /* -------------------------------------------------------------------------
-       4. CASCADING 4 FILTERS, QUICK CHIPS & RENDERING (TAB 1)
+       5. CASCADING 4 FILTERS, QUICK CHIPS & RENDERING (TAB 1)
        ------------------------------------------------------------------------- */
     function setDropdownOptions(selId, allLabel, items, currentVal) {
       const sel = document.getElementById(selId);
       if (!sel) return;
       const counts = {};
-      items.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+      items.forEach(v => {
+        const key = cleanCellText(v) || 'غير محدد';
+        counts[key] = (counts[key] || 0) + 1;
+      });
       const uniqueSorted = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ar'));
       let html = `<option value="all">${allLabel} (${items.length})</option>`;
       uniqueSorted.forEach(val => {
@@ -1058,10 +1251,10 @@
       const bVal = document.getElementById('f-brand').value;
 
       const byBrand = bVal === 'all' ? unifiedRecords : unifiedRecords.filter(r => r.brand === bVal);
-      setDropdownOptions('f-model', 'كل الطرازات والفئات', byBrand.map(r => r.model), curModel);
+      setDropdownOptions('f-model', 'كل الطرازات والفئات', byBrand.map(r => r.fullModelLabel), curModel);
       const mVal = document.getElementById('f-model').value;
 
-      const byModel = mVal === 'all' ? byBrand : byBrand.filter(r => r.model === mVal);
+      const byModel = mVal === 'all' ? byBrand : byBrand.filter(r => r.fullModelLabel === mVal);
       setDropdownOptions('f-year', 'كل الموديلات', byModel.map(r => r.year), curYear);
       const yVal = document.getElementById('f-year').value;
 
@@ -1086,6 +1279,8 @@
 
     function toggleQuickChip(key) {
       quickChips[key] = !quickChips[key];
+      if (key === 'clean' && quickChips.clean) quickChips.notes = false;
+      if (key === 'notes' && quickChips.notes) quickChips.clean = false;
       updateChipStyles();
       applyFiltersAndRender();
     }
@@ -1136,19 +1331,20 @@
 
       filteredRecords = unifiedRecords.filter(r => {
         if (bVal !== 'all' && r.brand !== bVal) return false;
-        if (mVal !== 'all' && r.model !== mVal) return false;
+        if (mVal !== 'all' && r.fullModelLabel !== mVal) return false;
         if (yVal !== 'all' && r.year !== yVal) return false;
         if (cVal !== 'all' && r.color !== cVal) return false;
 
         if (quickChips.ready && !(r.availability === 'متاح حر' && !r.hasNotes)) return false;
-        if (quickChips.clean && r.hasNotes) return false;
         if (quickChips.free && r.availability !== 'متاح حر') return false;
+        if (quickChips.clean && r.hasNotes) return false;
+        if (quickChips.notes && !r.hasNotes) return false;
         if (quickChips.mohandessin && !r.isMohandessin) return false;
         if (quickChips.consignment && r.availability !== 'أمانة لدى التجار') return false;
         if (quickChips.reserved && r.availability !== 'محجوز') return false;
 
         if (qTokens.length) {
-          const hay = normAr([r.brand, r.model, r.year, r.color, r.vin, r.location, r.dealerName, r.salesRep, r.customerName, r.salesOrder, r.notes, r.availability].join(' '));
+          const hay = normAr([r.brand, r.model, r.trimCode, r.year, r.color, r.interior, r.vin, r.location, r.dealerName, r.salesRep, r.customerName, r.salesOrder, r.notes, r.availability].join(' '));
           if (!qTokens.every(t => hay.includes(t))) return false;
         }
         return true;
@@ -1165,7 +1361,7 @@
         }
         if (sortBy === 'oldest_first') return (b.ageDays || 0) - (a.ageDays || 0);
         if (sortBy === 'newest_first') return (a.ageDays || 0) - (b.ageDays || 0);
-        return (a.brand + ' ' + a.model).localeCompare(b.brand + ' ' + b.model, 'ar');
+        return (a.brand + ' ' + a.fullModelLabel).localeCompare(b.brand + ' ' + b.fullModelLabel, 'ar');
       });
 
       // KPIs
@@ -1211,8 +1407,10 @@
             : '';
 
           const tierDot = r.tier === 'red' ? '🔴' : r.tier === 'orange' ? '🟠' : r.tier === 'yellow' ? '🟡' : '🟢';
+          const ageLabel = r.ageDays !== null ? `${r.ageDays}ي` : '—';
+          const colorText = r.interior ? `${r.color} / فرش ${r.interior}` : r.color;
 
-          return `<article class="bg-white rounded-3xl border ${r.hasNotes ? 'border-amber-200' : 'border-slate-200/90'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-3">
+          return `<article class="bg-white rounded-3xl border ${r.hasNotes ? 'border-amber-300' : 'border-slate-200/90'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-3">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-1.5 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1223,27 +1421,30 @@
               </div>
 
               <div>
-                <div class="text-[11px] font-black text-blue-600">${escapeHtml(r.brand)}</div>
-                <h3 class="text-sm font-black text-slate-900 leading-snug">${escapeHtml(r.model)}</h3>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-black text-blue-600">${escapeHtml(r.brand)}</span>
+                  ${r.trimCode ? `<span class="text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-lg" dir="ltr">الكود: ${escapeHtml(r.trimCode)}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-black text-slate-900 leading-snug mt-0.5">${escapeHtml(r.model)}</h3>
               </div>
 
               <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
-                <div>
+                <div class="min-w-0">
                   <span class="text-[10px] font-bold text-slate-400 block">اللون الخارجي</span>
-                  <span class="font-extrabold text-slate-800">${escapeHtml(r.color)}</span>
+                  <span class="font-extrabold text-slate-800 block leading-snug">${escapeHtml(colorText)}</span>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <span class="text-[10px] font-bold text-slate-400 block">${r.dealerName ? 'التاجر' : 'الموقع'}</span>
-                  <span class="font-extrabold text-slate-800 truncate block">${escapeHtml(r.dealerName || r.location)}</span>
+                  <span class="font-extrabold text-slate-800 block leading-snug">${escapeHtml(r.dealerName || r.location)}</span>
                 </div>
               </div>
 
-              ${r.hasNotes ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] font-bold text-amber-900">⚠️ ${escapeHtml(r.notes)}</div>` : ''}
+              ${r.hasNotes ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] font-bold text-amber-900 leading-relaxed">⚠️ <strong>ملاحظة:</strong> ${escapeHtml(r.notes)}</div>` : ''}
 
               ${(r.customerName || r.salesRep || r.salesOrder) ? `<div class="rounded-xl bg-blue-50/70 border border-blue-100 px-2.5 py-1.5 text-[11px] font-bold text-blue-900 space-y-0.5">
                 ${r.customerName ? `<div>👤 العميل: ${escapeHtml(r.customerName)}</div>` : ''}
                 ${r.salesRep ? `<div>🧑‍💼 البائع: ${escapeHtml(r.salesRep)}</div>` : ''}
-                ${r.salesOrder ? `<div>🧾 S.O: ${escapeHtml(r.salesOrder)}</div>` : ''}
+                ${r.salesOrder ? `<div>🧾 S.O / كارتة: ${escapeHtml(r.salesOrder)}</div>` : ''}
               </div>` : ''}
             </div>
 
@@ -1251,7 +1452,7 @@
               <button type="button" onclick="copyTextSafe('${escapeHtml(r.vin)}', 'تم نسخ رقم الشاسيه: ${escapeHtml(r.vin)}')" class="cursor-pointer font-mono font-bold text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 px-2 py-1 rounded-lg truncate" dir="ltr" title="اضغط لنسخ رقم الشاسيه">
                 ${escapeHtml(r.vin || 'بدون شاسيه')} 📋
               </button>
-              <span class="font-extrabold text-slate-600 shrink-0">${tierDot} ${r.ageDays}ي</span>
+              <span class="font-extrabold text-slate-600 shrink-0">${tierDot} ${ageLabel}</span>
             </div>
           </article>`;
         }).join('');
@@ -1261,11 +1462,12 @@
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 font-extrabold whitespace-nowrap">${escapeHtml(r.availability)}</td>
             <td class="p-2.5"><div class="text-[10px] font-black text-blue-600">${escapeHtml(r.brand)}</div><div class="font-black text-slate-900">${escapeHtml(r.model)}</div></td>
+            <td class="p-2.5 font-bold text-indigo-700" dir="ltr">${escapeHtml(r.trimCode || '—')}</td>
             <td class="p-2.5 font-bold">${escapeHtml(r.year)}</td>
-            <td class="p-2.5 font-bold">${escapeHtml(r.color)}</td>
+            <td class="p-2.5 font-bold">${escapeHtml(r.interior ? (r.color + ' / ' + r.interior) : r.color)}</td>
             <td class="p-2.5 font-bold">${escapeHtml(r.dealerName || r.location)}</td>
             <td class="p-2.5 font-mono text-[11px]" dir="ltr">${escapeHtml(r.vin)}</td>
-            <td class="p-2.5 font-black whitespace-nowrap">${r.ageDays}ي</td>
+            <td class="p-2.5 font-black whitespace-nowrap">${r.ageDays !== null ? (r.ageDays + 'ي') : '—'}</td>
             <td class="p-2.5 text-[11px]">${escapeHtml([r.customerName, r.salesRep, r.notes].filter(Boolean).join(' • ') || '—')}</td>
           </tr>
         `).join('');
@@ -1273,7 +1475,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       5. TAB 3: MANAGER RADARS & DEALER SCORECARD
+       6. TAB 3: MANAGER RADARS & DEALER SCORECARD
        ------------------------------------------------------------------------- */
     function renderManagerRadars() {
       const reds = unifiedRecords.filter(r => r.tier === 'red');
@@ -1301,13 +1503,13 @@
 
       document.getElementById('r1-count').textContent = reds.length;
       document.getElementById('r1-list').innerHTML = reds.length
-        ? reds.sort((a, b) => b.ageDays - a.ageDays).slice(0, 40).map(r => `
+        ? reds.sort((a, b) => (b.ageDays || 0) - (a.ageDays || 0)).slice(0, 40).map(r => `
             <div class="rounded-2xl bg-rose-50/60 border border-rose-200 p-2.5 text-xs flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-black text-slate-900 truncate">${escapeHtml(r.brand + ' ' + r.year + ' ' + r.model)}</div>
+                <div class="font-black text-slate-900 truncate">${escapeHtml(r.brand + ' ' + r.year + ' ' + r.fullModelLabel)}</div>
                 <div class="text-[11px] text-slate-600 truncate">${escapeHtml(r.location)} • <span class="font-mono">${escapeHtml(r.vin)}</span></div>
               </div>
-              <span class="font-black text-rose-700 bg-white px-2 py-0.5 rounded-lg border border-rose-200 shrink-0">${r.ageDays}ي</span>
+              <span class="font-black text-rose-700 bg-white px-2 py-0.5 rounded-lg border border-rose-200 shrink-0">${r.ageDays !== null ? (r.ageDays + 'ي') : '—'}</span>
             </div>`).join('')
         : '<div class="text-xs font-bold text-emerald-700 p-3 text-center">✅ صفر سيارات في الشريحة الحمراء</div>';
 
@@ -1316,7 +1518,7 @@
         ? pdiCars.slice(0, 40).map(r => `
             <div class="rounded-2xl bg-amber-50/60 border border-amber-200 p-2.5 text-xs space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-black text-slate-900 truncate">${escapeHtml(r.brand + ' ' + r.model)}</span>
+                <span class="font-black text-slate-900 truncate">${escapeHtml(r.brand + ' ' + r.fullModelLabel)}</span>
                 <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${r.isLegal ? 'bg-purple-100 text-purple-800' : 'bg-amber-200 text-amber-900'}">${r.isLegal ? '⚖️ قانوني' : '🔧 PDI'}</span>
               </div>
               <div class="text-[11px] font-bold text-amber-900">${escapeHtml(r.notes)}</div>
@@ -1328,13 +1530,12 @@
       document.getElementById('r3-list').innerHTML = looseCars.length
         ? looseCars.slice(0, 40).map(r => `
             <div class="rounded-2xl bg-blue-50/60 border border-blue-200 p-2.5 text-xs space-y-0.5">
-              <div class="font-black text-slate-900">${escapeHtml(r.brand + ' ' + r.model)} (${escapeHtml(r.salesRep || 'بدون بائع')})</div>
+              <div class="font-black text-slate-900">${escapeHtml(r.brand + ' ' + r.fullModelLabel)} (${escapeHtml(r.salesRep || 'بدون بائع')})</div>
               <div class="text-[11px] text-blue-900">${r.isUnassignedHold ? '🔓 تخصيص بلا اسم عميل' : '⏳ LOOSE LINK معلق'} • ${escapeHtml(r.salesOrder || 'بدون S.O')}</div>
               <div class="text-[10px] font-mono text-slate-500">${escapeHtml(r.vin)}</div>
             </div>`).join('')
         : '<div class="text-xs font-bold text-emerald-700 p-3 text-center">✅ صفر حجوزات معلقة أو تخصيصات بلا عميل</div>';
 
-      // Dealer Scorecard
       const dealerMap = {};
       consignmentCars.forEach(r => {
         const dName = r.dealerName || r.location || 'تاجر غير مسمى';
@@ -1360,7 +1561,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       6. TAB 4: MULTI-AGENT PAYLOAD BUILDER (GEMINI)
+       7. TAB 4: MULTI-AGENT PAYLOAD BUILDER (GEMINI)
        ------------------------------------------------------------------------- */
     function refreshAgentsPayload() {
       const refDate = document.getElementById('ref-date-input').value || formatDateShort(new Date());
@@ -1381,10 +1582,10 @@
         s6 ? `طلبات عملاء المرحلة (6) بالفرع: ${s6}` : null,
         ``,
         `[1] أبرز التقادم الحرج السليم فنيًا (${redsClean.length} سيارة):`,
-        ...redsClean.sort((a, b) => b.ageDays - a.ageDays).slice(0, 15).map(r => `- ${r.brand} ${r.year} ${r.model} | ${r.color} | VIN: ${r.vin} | ${r.location} | ${r.ageDays}ي`),
+        ...redsClean.sort((a, b) => (b.ageDays || 0) - (a.ageDays || 0)).slice(0, 15).map(r => `- ${r.brand} ${r.year} ${r.fullModelLabel} | ${r.color} | VIN: ${r.vin} | ${r.location} | ${r.ageDays !== null ? (r.ageDays + 'ي') : '—'}`),
         ``,
         `[2] سيارات بها ملاحظات PDI / قانونية (${pdiList.length} سيارة — معزولة عن خصم السليم):`,
-        ...pdiList.slice(0, 12).map(r => `- ${r.brand} ${r.year} ${r.model} | VIN: ${r.vin} | ${r.location} | ${r.ageDays}ي | الملاحظة: ${r.notes}`)
+        ...pdiList.slice(0, 12).map(r => `- ${r.brand} ${r.year} ${r.fullModelLabel} | VIN: ${r.vin} | ${r.location} | ${r.ageDays !== null ? (r.ageDays + 'ي') : '—'} | الملاحظة: ${r.notes}`)
       ].filter(x => x !== null);
 
       document.getElementById('agents-payload-box').value = lines.join('\n');
@@ -1409,7 +1610,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       7. SNAPSHOT EXPORT (stock.json), EXCEL EXPORT, AUTO-LOAD & DEMO DATA
+       8. SNAPSHOT EXPORT (stock.json), EXCEL EXPORT, AUTO-LOAD & DEMO DATA
        ------------------------------------------------------------------------- */
     function buildSlimSnapshotPayload() {
       const refDate = document.getElementById('ref-date-input').value || formatDateShort(new Date());
@@ -1417,14 +1618,15 @@
       const updatedAt = stockLastUpdatedISO || nowTs.toISOString();
       const updatedLabel = stockLastUpdatedText || formatArabicTimestamp(nowTs);
       const slimRows = deduplicateSnapshotRows(unifiedRecords).map(r => ({
-        source: r.source, brand: r.brand, model: r.model, year: r.year,
-        vin: r.vin, color: r.color, location: r.location, dealerName: r.dealerName,
+        source: r.source, brand: r.brand, model: r.model, trimCode: r.trimCode,
+        year: r.year, vin: r.vin, color: r.color, interior: r.interior,
+        location: r.location, dealerName: r.dealerName,
         availability: r.availability, statusRaw: r.statusRaw,
         ageDays: r.ageDays, dealerDays: r.dealerDays, resDays: r.resDays,
         salesRep: r.salesRep, customerName: r.customerName,
         paymentType: r.paymentType, salesOrder: r.salesOrder, notes: r.notes
       }));
-      return { refDate, updatedAt, updatedLabel, rows: slimRows };
+      return { schemaVersion: '2.1.4', refDate, updatedAt, updatedLabel, rows: slimRows };
     }
 
     function downloadSlimSnapshot() {
@@ -1459,17 +1661,19 @@
         'المصدر': r.source,
         'الحالة': r.availability,
         'الماركة': r.brand,
-        'الطراز والفئة': r.model,
+        'الطراز': r.model,
+        'الكود / الفئة': r.trimCode || '—',
         'الموديل': r.year,
-        'اللون': r.color,
+        'اللون الخارجي': r.color,
+        'الفرش الداخلي': r.interior || '—',
         'الموقع': r.location,
         'فرع المهندسين': r.mohSub || '—',
         'التاجر': r.dealerName || '—',
         'الشاسيه (VIN)': r.vin,
-        'مدة البقاء (يوم)': r.ageDays,
+        'مدة البقاء (يوم)': r.ageDays !== null ? r.ageDays : '—',
         'البائع': r.salesRep || '—',
         'العميل': r.customerName || '—',
-        'S.O': r.salesOrder || '—',
+        'S.O / كارتة': r.salesOrder || '—',
         'الملاحظات': r.notes || '—'
       }));
       const ws = XLSX.utils.json_to_sheet(outRows);
@@ -1559,14 +1763,14 @@
 
       rawSources.daily = {
         fileName: 'عينة_تجريبية.xlsx',
-        logs: ['⚡ تم تحميل 6 سيارات تجريبية لاختبار البحث والرادارات.'],
+        logs: ['⚡ تم تحميل 6 سيارات تجريبية لاختبار البحث والألوان والمواقع والأكواد والملاحظات.'],
         rows: [
-          { source: 'اليومية', brand: 'AUDI', model: 'Audi A3 Sedan S-Line', year: '2026', vin: 'WAUZZZGY1TA042153', color: 'أسود', location: 'المعرض', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 18, dealerDays: 0, resDays: 0, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
-          { source: 'اليومية', brand: 'AUDI', model: 'Audi Q7 SPORT', year: '2026', vin: 'WAUZZZ4M6TD022481', color: 'أسود ميتاليك', location: 'جراج 2', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 28, dealerDays: 0, resDays: 0, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
-          { source: 'اليومية', brand: 'AUDI', model: 'Audi Q8 Sline Plus', year: '2024', vin: 'WAUZZZF1XRD019837', color: 'أبيض', location: 'فرع زايد', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 777, dealerDays: 0, resDays: 0, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
-          { source: 'اليومية', brand: 'SKODA', model: 'Skoda Kodiaq Selection Suite', year: '2025', vin: 'TMBJC9PS4ST075437', color: 'فيراني', location: 'المعرض', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 564, dealerDays: 0, resDays: 0, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'تسلم بإقرار — مرمة رفرف خلفي' },
-          { source: 'الأمانة', brand: 'AUDI', model: 'Audi A6 S-Line', year: '2026', vin: 'WAUZZZFNXTN028199', color: 'كحلي', location: 'أمانة: معرض الصفا', dealerName: 'معرض الصفا', availability: 'أمانة لدى التجار', statusRaw: '', ageDays: 220, dealerDays: 105, resDays: 0, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
-          { source: 'KGM', brand: 'KGM', model: 'KGM Torres Premium', year: '2027', vin: 'KPTE0A1YSVP144955', color: 'أبيض', location: 'جراج 1', dealerName: '', availability: 'محجوز', statusRaw: 'LOOSE LINK', ageDays: 45, dealerDays: 0, resDays: 14, salesRep: 'حسام نزيه', customerName: 'عميل معاينة', paymentType: 'بنك القاهرة', salesOrder: 'LOOSE LINK', notes: '' }
+          { source: 'اليومية', brand: 'AUDI', model: 'Audi A3 Sedan S-Line', trimCode: '8YSB7C', year: '2026', vin: 'WAUZZZGY1TA042153', color: 'أسود (Mythos Black)', interior: 'أسود', location: 'المعرض', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 18, dealerDays: null, resDays: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { source: 'اليومية', brand: 'AUDI', model: 'Audi Q7 SPORT', trimCode: '4MGB7A', year: '2026', vin: 'WAUZZZ4M6TD022481', color: 'أسود ميتاليك', interior: 'بني', location: 'جراج 2', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 28, dealerDays: null, resDays: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { source: 'اليومية', brand: 'AUDI', model: 'Audi Q8 Sline Plus', trimCode: '4MNB7P', year: '2024', vin: 'WAUZZZF1XRD019837', color: 'أبيض', interior: 'أسود', location: 'فرع زايد', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 777, dealerDays: null, resDays: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { source: 'اليومية', brand: 'SKODA', model: 'Skoda Kodiaq Selection Suite', trimCode: 'PS73ND', year: '2025', vin: 'TMBJC9PS4ST075437', color: 'فيراني', interior: 'بيج', location: 'المعرض', dealerName: '', availability: 'متاح حر', statusRaw: '', ageDays: 564, dealerDays: null, resDays: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: 'تسلم بإقرار — مرمة رفرف خلفي' },
+          { source: 'الأمانة', brand: 'AUDI', model: 'Audi A6 S-Line', trimCode: '4A2B7G', year: '2026', vin: 'WAUZZZFNXTN028199', color: 'كحلي', interior: 'أسود', location: 'أمانة: معرض الصفا', dealerName: 'معرض الصفا', availability: 'أمانة لدى التجار', statusRaw: '', ageDays: 220, dealerDays: 105, resDays: null, salesRep: '', customerName: '', paymentType: '', salesOrder: '', notes: '' },
+          { source: 'KGM', brand: 'KGM', model: 'KGM Torres Premium', trimCode: 'P4-LUX', year: '2027', vin: 'KPTE0A1YSVP144955', color: 'أبيض', interior: 'جملي', location: 'جراج 1', dealerName: '', availability: 'محجوز', statusRaw: 'LOOSE LINK', ageDays: 45, dealerDays: null, resDays: 14, salesRep: 'حسام نزيه', customerName: 'عميل معاينة', paymentType: 'بنك القاهرة', salesOrder: 'LOOSE LINK', notes: 'بدون كوريك وشنطة عدة' }
         ]
       };
       reprocessAllSources();
@@ -1593,7 +1797,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       8. NAVIGATION & INIT
+       9. NAVIGATION & INIT
        ------------------------------------------------------------------------- */
     function switchTab(num) {
       for (let i = 1; i <= 4; i++) {
