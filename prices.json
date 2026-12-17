@@ -4,32 +4,25 @@
     "publisherVersion": "v1.0.4",
     "branch": "Mohandessin — Arabiat Egypt",
     "defaultColorKey": "الكل (سعر أساسي)",
-    "updatedAtCairo": "2026-12-16 13:44:01",
-    "asOfDate": "2026-12-16",
+    "updatedAtCairo": "2026-12-17 16:38:13",
+    "asOfDate": "2026-12-17",
     "activeVehiclesCount": 1,
-    "activeColorOverridesCount": 1,
-    "sha256": "ca9f837310ecb9e54631d2c099896e33aa475ea3bb5c111444f8778a441e57ab"
+    "activeColorOverridesCount": 0,
+    "sha256": "7f1552d34ab1306bc3ddb7fd70d5686b916f659d2ef8adc4287654d436f7a39a"
   },
   "active": {
-    "Audi_A3_Sedan_ADVANCED|2026": {
-      "sapModel": "Audi_A3_Sedan_ADVANCED",
+    "Audi_A3_Sedan_S-Line|2026": {
+      "sapModel": "Audi_A3_Sedan_S-Line",
       "brand": "Audi",
       "model": "A3",
       "year": "2026",
       "base": {
         "priceId": "PRC-202612-001",
-        "sellingPrice": 2050000,
+        "sellingPrice": 2600000,
         "effectiveFrom": "2026-12-01",
         "listRef": "قائمة أودي الرسمية - ديسمبر 2026"
       },
-      "colorOverrides": {
-        "أسود": {
-          "priceId": "PRC-202612-002",
-          "sellingPrice": 2200000,
-          "effectiveFrom": "2026-12-01",
-          "listRef": "فئة اللون الخاص - ديسمبر 2026"
-        }
-      }
+      "colorOverrides": {}
     }
   }
 }
